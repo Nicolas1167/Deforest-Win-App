@@ -52,7 +52,7 @@ Open **Save manager**, select the snapshot and click **Rename** to give it a lab
 > **Temporary manual setup** &mdash; Google is reviewing the Chrome Web Store submission. Approval can take several weeks. The app includes the extension, so you can follow the steps below today.
 
 1. Expand **Import** and choose **itch.io**, then choose Chrome or Edge. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
-2. The selected browser opens with the extensions address copied. If a blank tab appears, press **Ctrl + L**, **Ctrl + V**, then **Enter**. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
+2. Read the instructions, then click **Open Chrome and copy address** or **Open Edge and copy address**. If a blank tab appears, press **Ctrl + L**, **Ctrl + V**, then **Enter**. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
 3. Open [Deforest a Planet on itch.io](https://venusian-games.itch.io/deforest-a-planet), check your progress and let it autosave. With the game tab active, open **Save Exporter for Deforest a Planet** and click **Download save**.
 4. In Save Manager, click **I downloaded my save**, then **Find latest in Downloads**. Check the date and planet, then [import the selected file](#import-a-save). Your browser save stays in place.
 

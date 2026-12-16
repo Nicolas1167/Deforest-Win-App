@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Web.Script.Serialization;
 using System.Threading;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("0.16.1.0")]
+[assembly:System.Reflection.AssemblyVersion("0.17.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Deforest a Planet - Save Manager")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright 2026 Nicolas1167")]
 class Save {
@@ -402,12 +402,12 @@ class SetupGuide:Form {
  }
  if(n==0){
  title.Text="Where did you play?";
- body.Text="Choose the browser you played in. It opens with the Extensions address copied. If you see a blank tab, press Ctrl + L, Ctrl + V, then Enter.\r\n\r\nUse the profile that holds your game progress.";
+ body.Text="Choose the browser you played in. You can review the setup steps before opening it.\r\n\r\nUse the profile that holds your game progress.";
  primary.Text="Google Chrome";secondary.Text="Microsoft Edge";status.Text="Manual setup is temporary while Google reviews the Chrome Web Store submission.";
  skip.Text="Already installed? Go straight to the game";
  }else if(n==1){
  title.Text="Open Extensions in "+browser;
- body.Text="If "+browser+" opened a blank tab, press Ctrl + L, Ctrl + V, then Enter.\r\nTurn on Developer mode on the Extensions page.\r\n\r\nReturn here and click Next to prepare the folder.";
+ body.Text="1. Click Open "+browser+" and copy address below.\r\n2. If a blank tab opens, press Ctrl + L, Ctrl + V, then Enter.\r\n3. Turn on Developer mode. Return here and click Next.";
  primary.Text="Open "+browser+" and copy address";secondary.Text="Use "+(edge?"Chrome":"Edge")+" instead";
  value.Text=address;value.Cursor=Cursors.Hand;next.Text="Next: Load the exporter";skip.Text="Already installed? Skip setup";
  }else if(n==2){
@@ -473,7 +473,7 @@ class SetupGuide:Form {
  }
  void MainAction(){
  if(mobile){MobileAction(false);return;}
- if(step==0){edge=false;OpenExtensions();}
+ if(step==0){edge=false;ShowStep(1);}
  else if(step==1)OpenExtensions();
  else if(step==2){
  if(folder=="")folder=BrowserExport.Prepare(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ISM Tools","Deforest"));
@@ -484,7 +484,7 @@ class SetupGuide:Form {
  }
  void Other(){
  if(mobile){MobileAction(true);return;}
- if(step<=1){edge=step==0||!edge;OpenExtensions();}
+ if(step<=1){edge=step==0||!edge;ShowStep(1);}
  else if(step==2){if(folder==""){status.Text="Prepare the folder first.";return;}Process.Start("explorer.exe","\""+folder+"\"");}
  else if(step==3)Copy(BrowserExport.Game,"Game link copied.");
  else using(var d=new OpenFileDialog{RestoreDirectory=true})if(d.ShowDialog(this)==DialogResult.OK)Review(new Save(d.FileName));
@@ -516,7 +516,7 @@ class Window:Form{
  ClientSize=new Size(644,316);
  Add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},22,10,48,48);
  L("Deforest a Planet",80,9,356,46,23,green);
- L("SAVE MANAGER   /   0.16.1",445,14,180,32,10,muted);
+ L("SAVE MANAGER   /   0.17",445,14,180,32,10,muted);
  L("CURRENT STEAM SAVE",24,62,590,20,9,muted);
  current=L("",24,82,598,29,11,Color.White);
  int start=Controls.Count;
@@ -568,7 +568,7 @@ class Window:Form{
  foreach(var c in imports){c.Top+=121;c.Visible=false;}
  foreach(var c in settings){c.Top+=23;c.Visible=false;}
  
- Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.16.1");Reload();});
+ Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.17");Reload();});
  }
  Button restore,rename,delete;
  void Display(Save s){
@@ -737,7 +737,7 @@ class Window:Form{
  }catch(Exception ex){Run(()=>{throw ex;});}
  finally{v.guard=before;busy=false;Enabled=true;}
  }
- void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.16.1\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
+ void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.17\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
 }
 class Program{
  const string Key=@"Local\DeforestPlanetSaveManager01";

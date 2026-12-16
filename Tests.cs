@@ -139,15 +139,15 @@ class Tests {
  history.Switch(b,history.Current());Check(history.List()[0].id==b.id,"reused import first");
  using(var wizard=new SetupGuide()){
  string copied="",opened="";bool edgeUsed=false;
- wizard.OpenBrowser=(edge,url)=>{edgeUsed=edge;opened=url;};
+ int launches=0;wizard.OpenBrowser=(edge,url)=>{launches++;edgeUsed=edge;opened=url;};
  wizard.WriteClipboard=text=>copied=text;
  wizard.ShowInTaskbar=false;wizard.Opacity=0;wizard.Show();Application.DoEvents();
  Check(wizard.ActiveControl is Button&&wizard.Controls.OfType<TextBox>().All(t=>t.SelectionLength==0),"no selection on opening");
  Func<string,Button> button=name=>wizard.Controls.OfType<Button>().First(x=>x.Visible&&x.Text==name);
  button("Google Chrome").PerformClick();
- Check(button("Open Chrome and copy address").Enabled&&!edgeUsed&&opened=="chrome://extensions"&&copied==opened,"clickable Chrome address");
+ Check(launches==0&&copied=="","Chrome selection only shows instructions");button("Open Chrome and copy address").PerformClick();Check(launches==1&&!edgeUsed&&opened=="chrome://extensions"&&copied==opened,"clickable Chrome address");
  button("Use Edge instead").PerformClick();
- Check(button("Open Edge and copy address").Enabled&&edgeUsed&&opened=="edge://extensions"&&copied==opened,"clickable Edge address");
+ Check(launches==1&&copied=="chrome://extensions","switching browsers leaves clipboard and tabs alone");button("Open Edge and copy address").PerformClick();Check(launches==2&&edgeUsed&&opened=="edge://extensions"&&copied==opened,"clickable Edge address");
  button("Next: Load the exporter").PerformClick();
  Check(wizard.Controls.OfType<TextBox>().Any(t=>t.Text.Contains("Developer mode")&&t.Text.Contains("Load unpacked")),"developer mode reminder");
  Check(button("Prepare and copy folder").Enabled,"combined setup action");
