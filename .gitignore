@@ -10,3 +10,7 @@
 bin/
 obj/
 Backups/
+
+!Exporter.zip
+*.pairs
+

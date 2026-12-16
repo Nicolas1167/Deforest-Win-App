@@ -1,0 +1,8 @@
+Run Build.cmd on Windows with the .NET Framework 4.x compiler.
+Compile the stand-in window before testing.
+%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe /target:winexe Dummy.cs
+Tests.cs is a developer harness. Compile in this directory with
+%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe /main:Tests /resource:Exporter.zip,Exporter.zip /r:System.IO.Compression.dll /r:System.Web.Extensions.dll /out:Checks.exe Manager.cs Tests.cs
+Checks.exe reads a copy of an existing game save, writes only to a unique
+temporary folder, and runs a temporary copy of Windows ping against loopback
+named after the game to test the guard. Close the game before testing.
