@@ -1,0 +1,12 @@
+*.exe
+*.pdb
+*.zip
+*.b64
+*.json
+*.bak
+*.log
+*.user
+.vs/
+bin/
+obj/
+Backups/
