@@ -12,6 +12,14 @@ using System.Threading;
 class Tests {
  static void Check(bool a,string name){if(!a)throw new Exception(name);Console.WriteLine("PASS "+name);}
  [STAThread] public static void Main(){
+ var args=Environment.GetCommandLineArgs();
+ if(args.Length==3&&args[1]=="handoff"){
+ using(var mutex=new Mutex(false,args[2])){
+ if(!Program.Acquire(mutex,args[2]))return;
+ var watch=Stopwatch.StartNew();
+ Program.RunWindow(new Form{Opacity=0,ShowInTaskbar=false},args[2],()=>watch.ElapsedMilliseconds>1100);
+ mutex.ReleaseMutex();}
+ return;}
  if(Environment.GetCommandLineArgs().Length>1){Application.Run(new Form{Opacity=0,ShowInTaskbar=false});return;}
  string tmp=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());
  try{
@@ -94,7 +102,22 @@ class Tests {
  Check(grid.Rows[1].DefaultCellStyle.BackColor!=grid.Rows[0].DefaultCellStyle.BackColor,"distinct recovery color");
  grid.ToggleCopies(0);Check(grid.Rows.Count==1&&grid.SelectedItem.id==row.id,"collapse to parent");
  grid.ToggleCopies(0);Check(grid.Rows.Count==2,"reopen without duplicates");w.Close();}
- grouped.DeleteSnapshot(row);Check(grouped.Groups(grouped.List()).Single().id==old.id,"orphan recovery preserved");
+ Check(Window.Plan(grouped,new[]{row,row.copies.Single()}).Length==2,"explicit child only counted once");
+ Window.DeleteBatch(grouped,new[]{row});Check(grouped.List().Count==0&&File.Exists(grouped.main+".bak"),"single deletion includes hidden recovery");
+ var shared=new Vault(Path.Combine(tmp,"shared"));Directory.CreateDirectory(Path.GetDirectoryName(shared.main));
+ File.Copy(v.main,shared.main);File.Copy(old.path,shared.main+".bak");shared.Backup();
+ File.AppendAllText(shared.main," ");shared.Backup();
+ var both=shared.Groups(shared.List()).ToArray();
+ Check(both.Length==2&&Window.Plan(shared,both).Length==3,"shared recovery removed only once with both parents");
+ Window.DeleteBatch(shared,new[]{both[0]});Check(shared.List().Count==2,"shared recovery protected");
+ Window.DeleteBatch(shared,new[]{both[1]});Check(shared.List().Count==0,"last owner clears recovery");
+ string key="DeforestHandoff"+Guid.NewGuid().ToString("N");
+ using(var child=Process.Start(Application.ExecutablePath,"handoff "+key)){
+ for(int n=0;n<100;n++){EventWaitHandle signal;if(EventWaitHandle.TryOpenExisting(key+"Replace",out signal)){signal.Dispose();break;}Thread.Sleep(50);}
+ using(var mutex=new Mutex(false,key)){
+ var watch=Stopwatch.StartNew();Check(Program.Acquire(mutex,key)&&child.WaitForExit(5000)&&child.ExitCode==0,"new process takes over");
+ Check(watch.ElapsedMilliseconds>=500,"takeover waits until idle");mutex.ReleaseMutex();}
+ }
  Check(Save.Duration(353662.99)=="4d 2h 14m 22s"&&Save.Duration(7942)=="2h 12m 22s","day and hour playtime");
  Check(Save.Duration(null)=="Time unavailable"&&Save.Duration(0)=="0s","missing and zero playtime");
  var batch=new Vault(Path.Combine(tmp,"batch"));
@@ -103,7 +126,7 @@ class Tests {
  for(int i=1;i<=5;i++){
  var path=Path.Combine(tmp,"batch",i+".json");File.WriteAllText(path,File.ReadAllText(f)+new string(' ',i));batch.Archive(new Save(path),"Steam");}
  var six=batch.Groups(batch.List()).ToArray();Check(six.Length==6,"six grouped saves");
- Window.DeleteBatch(batch,six);Check(batch.List().Single().id==old.id&&batch.Current().id==b.id,"six deleted with live save and recovery intact");
+ Window.DeleteBatch(batch,six);Check(batch.List().Count==0&&batch.Current().id==b.id&&File.Exists(batch.main+".bak"),"six deleted including archived recovery, live pair intact");
  var history=new Vault(Path.Combine(tmp,"history"));history.guard=false;
  Directory.CreateDirectory(Path.GetDirectoryName(history.main));File.Copy(old.path,history.main);
  history.Switch(b,history.Current());var ordered=history.List();
@@ -115,21 +138,34 @@ class Tests {
  history.Switch(old,history.Current());Check(history.List()[0].id==old.id,"latest restore first");
  history.Switch(b,history.Current());Check(history.List()[0].id==b.id,"reused import first");
  using(var wizard=new SetupGuide()){
+ string copied="",opened="";bool edgeUsed=false;
+ wizard.OpenBrowser=(edge,url)=>{edgeUsed=edge;opened=url;};
+ wizard.WriteClipboard=text=>copied=text;
  wizard.ShowInTaskbar=false;wizard.Opacity=0;wizard.Show();Application.DoEvents();
  Check(wizard.ActiveControl is Button&&wizard.Controls.OfType<TextBox>().All(t=>t.SelectionLength==0),"no selection on opening");
  Func<string,Button> button=name=>wizard.Controls.OfType<Button>().First(x=>x.Visible&&x.Text==name);
  button("Google Chrome").PerformClick();
- Check(button("chrome://extensions").Enabled,"clickable Chrome address");
+ Check(button("Open Chrome and copy address").Enabled&&!edgeUsed&&opened=="chrome://extensions"&&copied==opened,"clickable Chrome address");
  button("Use Edge instead").PerformClick();
- Check(button("edge://extensions").Enabled,"clickable Edge address");
+ Check(button("Open Edge and copy address").Enabled&&edgeUsed&&opened=="edge://extensions"&&copied==opened,"clickable Edge address");
  button("Next: Load the exporter").PerformClick();
  Check(wizard.Controls.OfType<TextBox>().Any(t=>t.Text.Contains("Developer mode")&&t.Text.Contains("Load unpacked")),"developer mode reminder");
  Check(button("Prepare and copy folder").Enabled,"combined setup action");
  button("Already installed? Skip setup").PerformClick();
  Check(button("Open game in Edge").Enabled,"browser choice retained");
+ button("Open game in Edge").PerformClick();
+ Check(edgeUsed&&opened==BrowserExport.Game,"launch game in selected browser");
  button("I downloaded my save").PerformClick();
  Check(button("Choose file...").Enabled&&wizard.Controls.OfType<TextBox>().All(x=>x.ReadOnly&&x.ShortcutsEnabled),"selectable instructions and file picker");
  wizard.Close();}
+ using(var mobile=new SetupGuide(true)){
+ mobile.ShowInTaskbar=false;mobile.Opacity=0;mobile.Show();Application.DoEvents();
+ string url="";bool edge=false;mobile.OpenBrowser=(e,u)=>{edge=e;url=u;};
+ Func<string,Button> click=name=>mobile.Controls.OfType<Button>().First(x=>x.Visible&&x.Text==name);
+ click("Open exporter in Chrome").PerformClick();Check(!edge&&url=="https://deforest.ism-tools.com/","Android Chrome website");
+ click("Open exporter in Edge").PerformClick();Check(edge&&url==SetupGuide.AndroidSite,"Android Edge website");
+ click("I downloaded my save").PerformClick();Check(click("Choose downloaded file...").Enabled&&click("Find latest in Downloads").Enabled&&mobile.SelectedSave==null,"Android file review");
+ mobile.Close();}
  var ext=BrowserExport.Prepare(tmp);
  Check(File.Exists(Path.Combine(ext,"manifest.json"))&&File.ReadAllText(Path.Combine(ext,"popup.js")).Contains("deforest-a-planet.save.11"),"bundled exporter");
  Check(BrowserExport.Prepare(tmp)!=ext,"existing extension untouched");

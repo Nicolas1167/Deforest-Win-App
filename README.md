@@ -1,4 +1,4 @@
-﻿# Deforest a Planet · Windows Save Manager
+# Deforest a Planet · Windows Save Manager
 
 **[Download the Windows ZIP](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest/download/DeforestSaveManager-Windows.zip)** · [Open the tools website](https://deforest.ism-tools.com/) · [View the game on Steam](https://store.steampowered.com/app/5326060/) · [Report a problem](https://github.com/Nicolas1167/Deforest-Win-App/issues)
 
@@ -24,7 +24,7 @@ Keep several runs of **Deforest a Planet** on the same PC, return to an earlier 
    %USERPROFILE%\AppData\LocalLow\Venusian Games\Deforest a Planet
    ```
 
-4. Open the extracted folder and run **DeforestSaveManager.exe**. No installation or administrator access is required.
+4. Open the extracted folder and run **DeforestSaveManager.exe**. No installation or administrator access is required. Starting another copy closes the previous manager once any active transfer or dialog has finished.
 
 ## Back up your Steam save
 
@@ -34,17 +34,17 @@ Open **Save manager**, select the snapshot and click **Rename** to give it a lab
 
 ## itch.io to PC
 
-1. Expand **Import** and choose **itch.io / Chrome or Edge**. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
-2. Open the extensions page shown by the manager. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
+1. Expand **Import** and choose **itch.io**, then choose Chrome or Edge. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
+2. The selected browser opens with the extensions address copied. If a blank tab appears, press **Ctrl + L**, **Ctrl + V**, then **Enter**. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
 3. Open [Deforest a Planet on itch.io](https://venusian-games.itch.io/deforest-a-planet), check your progress and let it autosave. With the game tab active, open **Save Exporter for Deforest a Planet** and click **Download save**.
 4. In Save Manager, click **Find latest in Downloads**. Check the date and planet, then [import the selected file](#import-a-save). Your browser save stays in place.
 
 ## Android to PC
 
-1. Save and close the game on your phone. Open the [Android to PC Save Exporter](https://deforest.ism-tools.com/#requirements) in Chrome or Edge on your PC.
+1. Save and close the game on your phone. In **Import**, choose **Android / USB** and select Chrome or Edge to open the [Android to PC Save Exporter](https://deforest.ism-tools.com/#requirements) in Chrome or Edge on your PC.
 2. Follow the USB debugging instructions, connect your unlocked phone with a USB data cable and approve the connection on your phone.
 3. Click **Find save files**. Download `deforest-save-11.json` and its `.bak` if available. Disconnect and turn off USB debugging.
-4. [Import the JSON file](#import-a-save). **Compatibility across game versions is unconfirmed.** Keep the original files on your phone until you've verified your progress on Steam.
+4. Return to the manager and click **I downloaded my save**. Check the date and planet, then [import the JSON file](#import-a-save). **Compatibility across game versions is unconfirmed.** Keep the original files on your phone until you've verified your progress on Steam.
 
 ## Import a save
 
@@ -61,12 +61,14 @@ Close the game and wait for Steam Cloud. Expand **Save manager**, choose a snaps
 
 Click **+** in the **Recovery** column to inspect a separate recovery copy. **Same** means both files contained identical progress.
 
+Deleting a snapshot also removes its linked recovery files unless another snapshot needs them. Review the full list before confirming. The active Steam files stay untouched.
+
 ## Troubleshooting
 
 - **Wrong download selected?** Use **Choose file** to select the exact JSON instead of the latest download.
 - **Game still running?** Close it manually and retry. The manager won't force it to quit.
 - **Save rejected?** Check that you selected a game save. Renaming a file cannot convert its format. A valid JSON structure alone does not guarantee game compatibility.
-- **Need to recover manually?** Close the game and copy the current save folder somewhere safe. Click **Open Backups** and copy a known good snapshot into the game folder under both names, `deforest-save-11.json` and `deforest-save-11.json.bak`. Keep the archived original intact.
+- **Need to recover manually?** Close the game and copy the current save folder somewhere safe. Click **Backups** and copy a known good snapshot into the game folder under both names, `deforest-save-11.json` and `deforest-save-11.json.bak`. Keep the archived original intact.
 
 ## Compatibility and privacy
 

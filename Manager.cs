@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Web.Script.Serialization;
 using System.Threading;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("0.13.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.16.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Deforest a Planet - Save Manager")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright 2026 Nicolas1167")]
 class Save {
@@ -350,7 +350,10 @@ class SetupGuide:Form {
  var b=Put(new Button{Text=text,Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat,BackColor=bright?lime:panel,ForeColor=bright?dark:Color.White},x,y,w,38);
  b.FlatAppearance.BorderSize=0;b.Click+=(o,e)=>{try{run();}catch(Exception ex){MessageBox.Show(this,ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Information);}};return b;
  }
- public SetupGuide(){
+ internal const string AndroidSite="https://deforest.ism-tools.com/";
+ readonly bool mobile;
+ public SetupGuide(bool android=false){
+ mobile=android;
  Text="Deforest a Planet   /   itch.io";Font=new Font("Segoe UI",10);ForeColor=Color.White;BackColor=dark;
  ClientSize=new Size(586,435);StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;MinimizeBox=MaximizeBox=false;
  Put(progress,24,17,538,22).ForeColor=lime;
@@ -364,11 +367,13 @@ class SetupGuide:Form {
  copyAll=Make("Copy all instructions",119,339,197,()=>Copy(Guide(),"All instructions copied."));
  next=Make("",325,339,237,()=>ShowStep(step+1),true);
  skip=Make("Already installed? Skip to the game",24,387,538,()=>{if(step==0){ShowStep(1);status.Text="Choose your browser above or skip setup for Chrome.";}else ShowStep(3);});
+ if(mobile)Text="Deforest a Planet   /   Android USB";
  ShowStep(0);
  ActiveControl=primary;
  Shown+=(o,e)=>{primary.Focus();body.DeselectAll();value.DeselectAll();};
  }
  string Guide(){
+ if(mobile)return "On your PC, open "+AndroidSite+" in Chrome or Edge. Save and close the Android game. Use a USB data cable and follow the website instructions. Download deforest-save-11.json, disconnect and turn off USB debugging. Return to Save Manager, select the file and review the planet and date before importing.";
  return "Deforest a Planet - itch.io to Steam\r\n"+
  "1. Use the browser profile you played in. Paste chrome://extensions in Chrome or edge://extensions in Edge. Press Enter.\r\n"+
  "2. Turn on Developer mode. In Save Manager, click Prepare and copy folder. In the browser, click Load unpacked. Paste the path into the Folder field and click Select Folder. Keep that folder in place.\r\n"+
@@ -376,23 +381,38 @@ class SetupGuide:Form {
  "3. Open "+BrowserExport.Game+" and let the game autosave. Open Extensions > "+root+" > Download save.\r\n"+
  "4. Click Find latest in Downloads. Check the date and planet before selecting the file. Confirm the import separately.";
  }
- void Copy(string text,string hint){Clipboard.SetText(text);status.Text=hint;}
+ void Copy(string text,string hint){WriteClipboard(text);status.Text=hint;}
  void ShowStep(int n){
  step=n;progress.Text="ITCH.IO    /    "+(n==0?"BROWSER":browser.ToUpperInvariant()+"    /    STEP "+n+" OF 4");
  status.Text=value.Text="";value.Cursor=Cursors.IBeam;back.Enabled=n>0;next.Visible=n>0&&n<4;skip.Visible=n>0&&n<3;
+ if(mobile){
+ progress.Text=n==0?"ANDROID USB    /    STEP 1 OF 2":"ANDROID USB    /    STEP 2 OF 2";
+ skip.Visible=false;next.Visible=n==0;next.Text="I downloaded my save";
+ if(n==0){
+ title.Text="Export your Android save";
+ body.Text="1. Save and close the game on your phone. Connect it by USB.\r\n2. Open the exporter below and follow the website instructions.\r\n3. Download deforest-save-11.json, then return here.\r\nDisconnect and turn off USB debugging when finished.";
+ value.Text=AndroidSite;primary.Text="Open exporter in Chrome";secondary.Text="Open exporter in Edge";
+ status.Text="No extension required. Keep the original Android save.";
+ }else{
+ title.Text="Select your Android save";
+ body.Text="Check the filename, date and planet. Downloads may also contain itch.io saves with the same name. Choose the file manually if you are unsure.\r\n\r\nYou will review the save before it replaces any Steam files.";
+ value.Text=Vault.Name;primary.Text="Choose downloaded file...";secondary.Text="Find latest in Downloads";
+ }
+ return;
+ }
  if(n==0){
  title.Text="Where did you play?";
- body.Text="Choose the browser you used for Deforest a Planet.\r\nUse the same profile that holds your progress.";
+ body.Text="Choose the browser you played in. It opens with the Extensions address copied. If you see a blank tab, press Ctrl + L, Ctrl + V, then Enter.\r\n\r\nUse the profile that holds your game progress.";
  primary.Text="Google Chrome";secondary.Text="Microsoft Edge";
  skip.Text="Already installed? Go straight to the game";
  }else if(n==1){
  title.Text="Open Extensions in "+browser;
- body.Text="Click the address below to copy it. In "+browser+", press Ctrl + L, then Ctrl + V and Enter.\r\n\r\nOn the Extensions page, turn on Developer mode.";
- primary.Text=address;secondary.Text="Use "+(edge?"Chrome":"Edge")+" instead";
+ body.Text="If "+browser+" opened a blank tab, press Ctrl + L, Ctrl + V, then Enter.\r\nTurn on Developer mode on the Extensions page.\r\n\r\nReturn here and click Next to prepare the folder.";
+ primary.Text="Open "+browser+" and copy address";secondary.Text="Use "+(edge?"Chrome":"Edge")+" instead";
  value.Text=address;value.Cursor=Cursors.Hand;next.Text="Next: Load the exporter";skip.Text="Already installed? Skip setup";
  }else if(n==2){
  title.Text="Load the exporter";
- body.Text="1. Click Prepare and copy folder below.\r\n2. In "+browser+", turn on Developer mode, then click Load unpacked.\r\n3. Paste the path into the Folder field and click Select Folder.\r\nKeep the folder in place while the extension is installed.";
+ body.Text="1. Click Prepare and copy folder to return to your browser.\r\n2. In "+browser+", turn on Developer mode, then click Load unpacked.\r\n3. Paste the path into the Folder field and click Select Folder.\r\nKeep the folder in place while the extension is installed.";
  value.Text=folder;primary.Text=folder==""?"Prepare and copy folder":"Copy folder path";
  secondary.Text="Show folder";next.Text="Next: Export my save";
  }else if(n==3){
@@ -405,21 +425,66 @@ class SetupGuide:Form {
  value.Text=Vault.Name;primary.Text="Find latest in Downloads";secondary.Text="Choose file...";
  }
  }
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd,int cmd);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
+ internal Action<bool,string> OpenBrowser=LaunchBrowser;
+ internal Action<string> WriteClipboard=Clipboard.SetText;
+ internal static string BrowserPath(bool useEdge){
+ string exe=useEdge?"msedge.exe":"chrome.exe";
+ foreach(var hive in new[]{"HKEY_CURRENT_USER","HKEY_LOCAL_MACHINE"}){
+ var path=Microsoft.Win32.Registry.GetValue(hive+@"\Software\Microsoft\Windows\CurrentVersion\App Paths\"+exe,"",null) as string;
+ if(!String.IsNullOrEmpty(path)&&File.Exists(path.Trim('"')))return path.Trim('"');
+ }
+ foreach(var dir in new[]{Environment.SpecialFolder.ProgramFiles,Environment.SpecialFolder.ProgramFilesX86,Environment.SpecialFolder.LocalApplicationData}){
+ var path=Path.Combine(Environment.GetFolderPath(dir),useEdge?@"Microsoft\Edge\Application":@"Google\Chrome\Application",exe);
+ if(File.Exists(path))return path;
+ }
+ return null;
+ }
+ static void LaunchBrowser(bool useEdge,string url){
+ if(url==null){
+ foreach(var p in Process.GetProcessesByName(useEdge?"msedge":"chrome"))using(p){
+ try{
+ var hwnd=p.MainWindowHandle;
+ if(hwnd==IntPtr.Zero)continue;
+ if(IsIconic(hwnd))ShowWindowAsync(hwnd,9);
+ if(!SetForegroundWindow(hwnd))throw new IOException("Folder path copied. Switch back to the Extensions tab with Alt + Tab.");
+ return;
+ }catch(InvalidOperationException){}
+ }
+ }
+ string path=BrowserPath(useEdge);
+ if(path==null)throw new IOException("Browser not found. Open "+(useEdge?"Edge":"Chrome")+" manually and follow the instructions.");
+ Process.Start(new ProcessStartInfo(path,url??(useEdge?"edge://extensions":"chrome://extensions")){UseShellExecute=false});
+ }
+ void OpenExtensions(){
+ ShowStep(1);
+ try{Copy(address,"Address copied. If a new tab appears, press Ctrl + L, Ctrl + V, then Enter.");}
+ catch(System.Runtime.InteropServices.ExternalException){status.Text="Clipboard busy. Select the address above and copy it manually.";}
+ OpenBrowser(edge,address);
+ }
+ void MobileAction(bool second){
+ if(step==0){
+ try{OpenBrowser(second,AndroidSite);status.Text="After downloading, click I downloaded my save.";}
+ catch{Copy(AndroidSite,"Website address copied. Paste it in Chrome or Edge on your PC.");}
+ }else if(second)Review(BrowserExport.Latest(BrowserExport.Downloads()));
+ else using(var picker=new OpenFileDialog{RestoreDirectory=true,InitialDirectory=BrowserExport.Downloads()})if(picker.ShowDialog(this)==DialogResult.OK)Review(new Save(picker.FileName));
+ }
  void MainAction(){
- if(step==0){edge=false;ShowStep(1);}
- else if(step==1)Copy(address,"Copied. Switch to "+browser+" and press Ctrl + L, Ctrl + V, then Enter.");
+ if(mobile){MobileAction(false);return;}
+ if(step==0){edge=false;OpenExtensions();}
+ else if(step==1)OpenExtensions();
  else if(step==2){
  if(folder=="")folder=BrowserExport.Prepare(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ISM Tools","Deforest"));
- value.Text=folder;primary.Text="Copy folder path";Copy(folder,"Folder copied. In "+browser+", click Load unpacked and paste the path.");
+ value.Text=folder;primary.Text="Copy folder path";Copy(folder,"Folder copied. In "+browser+", click Load unpacked and paste the path.");OpenBrowser(edge,null);
  }else if(step==3){
- string exe=edge?"msedge.exe":"chrome.exe";
- string path=Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\App Paths\"+exe,"",null) as string;
- if(!File.Exists(path)){Copy(BrowserExport.Game,"Game link copied. Paste it in your game profile.");return;}
- Process.Start(new ProcessStartInfo(path,BrowserExport.Game){UseShellExecute=false});
+ try{OpenBrowser(edge,BrowserExport.Game);}catch{Copy(BrowserExport.Game,"Game link copied. Paste it in your game profile.");}
  }else Review(BrowserExport.Latest(BrowserExport.Downloads()));
  }
  void Other(){
- if(step<=1){edge=step==0||!edge;ShowStep(1);}
+ if(mobile){MobileAction(true);return;}
+ if(step<=1){edge=step==0||!edge;OpenExtensions();}
  else if(step==2){if(folder==""){status.Text="Prepare the folder first.";return;}Process.Start("explorer.exe","\""+folder+"\"");}
  else if(step==3)Copy(BrowserExport.Game,"Game link copied.");
  else using(var d=new OpenFileDialog{RestoreDirectory=true})if(d.ShowDialog(this)==DialogResult.OK)Review(new Save(d.FileName));
@@ -451,15 +516,16 @@ class Window:Form{
  ClientSize=new Size(644,316);
  Add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},22,10,48,48);
  L("Deforest a Planet",80,9,356,46,23,green);
- L("SAVE MANAGER   /   0.13",445,14,180,32,10,muted);
+ L("SAVE MANAGER   /   0.16",445,14,180,32,10,muted);
  L("CURRENT STEAM SAVE",24,62,590,20,9,muted);
  current=L("",24,82,598,29,11,Color.White);
  int start=Controls.Count;
  heading=L("IMPORT FROM FILE",24,121,590,20,9,muted);
  chosen=L("",24,141,595,28,10,Color.White);
- B("Choose file...",24,177,140,Pick);
- import=B("Import selected file",174,177,218,()=>Apply(target),true);
- B("itch.io / Chrome or Edge",400,177,220,BrowserGuide);
+ B("Choose file...",24,177,124,Pick);
+ import=B("Import selected file",156,177,184,()=>Apply(target),true);
+ B("itch.io",348,177,106,()=>BrowserGuide(false));
+ B("Android / USB",462,177,158,()=>BrowserGuide(true));
  nearby=Add(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Visible=false,BackColor=panel,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},24,143,596,29);
  nearby.SelectedIndexChanged+=(o,e)=>{if(nearby.Visible)target=nearby.SelectedItem as Save;};
  imports=Controls.Cast<Control>().Skip(start).ToArray();
@@ -502,7 +568,7 @@ class Window:Form{
  foreach(var c in imports){c.Top+=121;c.Visible=false;}
  foreach(var c in settings){c.Top+=23;c.Visible=false;}
  
- Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.13");Reload();});
+ Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.16");Reload();});
  }
  Button restore,rename,delete;
  void Display(Save s){
@@ -531,8 +597,8 @@ class Window:Form{
  options.Text=view==3?"Hide settings":"Settings";
  target=null;Reload(null);
  }
- void BrowserGuide(){
- using(var d=new SetupGuide()){
+ void BrowserGuide(bool android){
+ using(var d=new SetupGuide(android)){
  if(d.ShowDialog(this)==DialogResult.OK){target=d.SelectedSave;ShowFile();}
  }}
  void Pick(){using(var d=new OpenFileDialog{Filter="All files|*.*|Game saves|*.json;*.bak",FileName="",RestoreDirectory=true}){
@@ -553,19 +619,43 @@ class Window:Form{
  nearby.SelectedIndex=found.Length==1?0:-1;target=nearby.SelectedItem as Save;
  import.Text="Import nearby save";
  }
- internal static void DeleteBatch(Vault vault,Save[] rows){
- var all=vault.List();
- var groups=vault.Groups(all);
- if(rows.Any(r=>r.paired&&(groups.Any(x=>x.id==r.id)||groups.Count(x=>x.copies.Any(y=>y.id==r.id))>1)))throw new IOException("Shared recovery copy selected. Deselect it before deleting.");
- if(rows.Length<2||rows.Any(x=>!all.Any(y=>y.path==x.path&&y.id==x.id))||rows.Select(x=>x.id).Distinct().Count()!=rows.Length)throw new IOException("Selection changed. Reselect your backups.");
+ internal static Save[] Plan(Vault vault,Save[] selected){
+ var all=vault.List();var groups=vault.Groups(all);
+ if(selected.Length==0||selected.Any(x=>!all.Any(y=>y.path==x.path&&y.id==x.id)))throw new IOException("Selection changed. Reselect your backups.");
+ var mains=new HashSet<string>(selected.Where(x=>!x.paired).Select(x=>x.id));
+ var plan=new List<Save>();
+ foreach(var main in groups.Where(x=>mains.Contains(x.id))){
+ plan.Add(main);
+ foreach(var copy in main.copies){
+ if(groups.Any(x=>x.id==copy.id||(!mains.Contains(x.id)&&x.copies.Any(y=>y.id==copy.id))))continue;
+ plan.Add(copy);
+ }
+ }
+ foreach(var row in selected.Where(x=>x.paired)){
+ if(plan.Any(x=>x.id==row.id))continue;
+ var owners=groups.Where(x=>x.copies.Any(y=>y.id==row.id)).ToArray();
+ if(owners.Length!=1||owners[0].id!=row.parent.id||groups.Any(x=>x.id==row.id)){
+ if(mains.Contains(row.parent.id))continue;
+ throw new IOException("This recovery file is shared. Select the main backup instead.");
+ }
+ plan.Add(row);
+ }
+ if(plan.Count==0||mains.Any(id=>!plan.Any(x=>x.id==id)))throw new IOException("Backup links changed. Reselect your backups.");
+ return plan.GroupBy(x=>x.id).Select(x=>x.First()).ToArray();
+ }
+ internal static void DeleteBatch(Vault vault,Save[] selected,Save[] confirmed=null){
+ var rows=Plan(vault,selected);
+ if(confirmed!=null&&!rows.Select(x=>x.path).SequenceEqual(confirmed.Select(x=>x.path)))throw new IOException("Backup links changed. Review the selection again.");
  int done=0;
  try{foreach(var item in rows){vault.DeleteSnapshot(item);done++;}}
  catch(Exception e){throw new IOException(done+" of "+rows.Length+" deletions confirmed. Check the backup folder. "+e.Message);}
  }
- void RemoveMany(Save[] rows){
- if(!Ask("Delete "+rows.Length+" selected backups? Hidden recovery copies and active Steam files will be kept."))return;
+ void Remove(){
+ var selected=list.SelectedRows.Cast<DataGridViewRow>().OrderBy(r=>r.Index).Select(r=>(Save)r.Tag).ToArray();
+ var rows=Plan(v,selected);
+ if(!Ask("Delete the selected backups and their linked .bak files?\n\n"+rows.Length+" archived file(s) will be deleted. Shared copies needed by other saves and live Steam files will be kept."))return;
  using(var d=new Form{Text="Final confirmation",StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(608,300),BackColor=ink,ForeColor=Color.White,Font=Font,MaximizeBox=false,MinimizeBox=false}){
- var title=new Label{Text="Permanently delete these "+rows.Length+" backups? This cannot be undone."};title.SetBounds(16,14,576,28);
+ var title=new Label{Text="Delete "+rows.Length+" archived file(s), including "+rows.Count(x=>x.paired||x.recovery)+" recovery file(s)? This cannot be undone."};title.SetBounds(16,14,576,28);
  var names=new SaveGrid{Expandable=false};
  names.SetBounds(16,46,576,188);names.LoadRows(rows,null);names.ClearSelection();names.TabStop=false;
  names.SelectionChanged+=(o,e)=>{if(names.SelectedRows.Count>0)names.ClearSelection();};
@@ -574,27 +664,10 @@ class Window:Form{
  d.Controls.AddRange(new Control[]{cancel,yes,title,names});d.CancelButton=cancel;d.AcceptButton=cancel;d.ActiveControl=cancel;
  if(d.ShowDialog(this)!=DialogResult.Yes)return;
  }
- try{DeleteBatch(v,rows);}finally{Reload(null);list.ClearSelection();}
- msg.Text=rows.Length+" backups deleted. Live saves and hidden copies kept.";
+ try{DeleteBatch(v,selected,rows);}finally{target=null;Reload(null);list.ClearSelection();}
+ msg.Text=rows.Length+" archived file(s) deleted. Active game files unchanged.";
  }
- void Remove(){
- if(list.SelectedRows.Count>1){RemoveMany(list.SelectedRows.Cast<DataGridViewRow>().OrderBy(r=>r.Index).Select(r=>(Save)r.Tag).ToArray());return;}
- var s=Selected();
- if(s.paired&&s.id!=Primary().id){
- var groups=v.Groups(v.List());
- if(groups.Any(x=>x.id==s.id)||groups.Count(x=>x.copies.Any(y=>y.id==s.id))>1){msg.Text="Shared copy kept because another version uses it.";return;}
- }
- if(s.paired&&s.id==Primary().id){msg.Text="Identical copy. Only one file is stored. Select main to delete.";return;}
- if(!Ask((s.paired?"Delete this .bak recovery copy?":"Delete this backup?")+"\n\n"+s+"\n\nYour active Steam files will stay untouched."))return;
- using(var d=new Form{Text="Final confirmation",StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(480,205),BackColor=ink,ForeColor=Color.White,Font=Font,MaximizeBox=false,MinimizeBox=false}){
- var caution=new Label{Text="Permanently delete this backup and its label?\n\n"+s.label+"\n"+s.info+"\n\nThis cannot be undone.",UseMnemonic=false,AutoEllipsis=true};caution.SetBounds(20,12,440,136);
- var cancel=new Button{Text="Cancel",DialogResult=DialogResult.Cancel,BackColor=panel,FlatStyle=FlatStyle.Flat};cancel.SetBounds(20,154,155,36);
- var yes=new Button{Text="Delete permanently",DialogResult=DialogResult.Yes,BackColor=Color.FromArgb(183,30,46),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};yes.SetBounds(200,154,260,36);
- d.Controls.AddRange(new Control[]{cancel,yes,caution});d.CancelButton=cancel;d.AcceptButton=cancel;d.ActiveControl=cancel;
- if(d.ShowDialog(this)!=DialogResult.Yes)return;
- }
- v.DeleteSnapshot(s);target=null;Reload(null);msg.Text="Backup deleted. Active game files were not changed.";
- }
+ internal bool CanYield{get{return !busy&&Enabled&&OwnedForms.Length==0;}}
  void Reload(){target=null;Reload(null);msg.Text="Back up while playing. Only progress saved to disk is included.";}
  void Reload(string focus){
  Save c=null;try{c=v.Current();}catch(IOException){current.Text="Unreadable current save";throw;} var all=v.Groups(v.List());var active=all.FirstOrDefault(s=>c!=null&&s.id==c.id);
@@ -664,16 +737,49 @@ class Window:Form{
  }catch(Exception ex){Run(()=>{throw ex;});}
  finally{v.guard=before;busy=false;Enabled=true;}
  }
- void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.13\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
+ void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.16\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
 }
 class Program{
+ const string Key=@"Local\DeforestPlanetSaveManager01";
+ static bool Take(Mutex mutex,int ms){
+ try{return mutex.WaitOne(ms);}catch(AbandonedMutexException){return true;}
+ }
+ static void CloseLegacy(){
+ foreach(var p in Process.GetProcessesByName("DeforestSaveManager"))using(p){
+ try{
+ if(p.Id!=Process.GetCurrentProcess().Id&&p.SessionId==Process.GetCurrentProcess().SessionId&&
+ p.MainWindowTitle=="Deforest a Planet   /   Save Manager"&&p.MainModule.FileVersionInfo.ProductName=="Deforest a Planet - Save Manager")p.CloseMainWindow();
+ }catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
+ }
+ }
+ internal static bool Acquire(Mutex m,string key){
+ if(Take(m,0))return true;
+ for(int n=0;n<360;n++){
+ EventWaitHandle signal;
+ if(EventWaitHandle.TryOpenExisting(key+"Replace",out signal)){
+ using(signal)signal.Set();
+ }else if(key==Key&&n%4==0)CloseLegacy();
+ if(Take(m,500))return true;
+ }
+ return false;
+ }
+ internal static void RunWindow(Form w,string key,Func<bool> ready){
+ using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,key+"Replace"))
+ using(var timer=new System.Windows.Forms.Timer{Interval=200}){
+ bool pending=false;
+ timer.Tick+=(o,e)=>{pending=pending||signal.WaitOne(0);if(pending&&ready())w.Close();};
+ timer.Start();Application.Run(w);
+ }
+ }
  [STAThread] static void Main(){
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
- using(var m=new Mutex(true,@"Local\DeforestPlanetSaveManager01",out acquired)){
- if(!acquired){MessageBox.Show("Save Manager is already running.");return;}
- try{Application.Run(new Window(new Vault(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"AppData","LocalLow","Venusian Games"))));}
- catch(Exception e){MessageBox.Show(e.Message);}
- }}
- static bool acquired;
+ using(var m=new Mutex(false,Key)){
+ if(!Acquire(m,Key)){MessageBox.Show("The previous Save Manager is still busy. Finish its open dialog or transfer and try again.");return;}
+ try{
+ var w=new Window(new Vault(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"AppData","LocalLow","Venusian Games")));
+ RunWindow(w,Key,()=>w.CanYield);
+ }catch(Exception e){MessageBox.Show(e.Message);}
+ finally{m.ReleaseMutex();}
+ }
+ }
 }
-
