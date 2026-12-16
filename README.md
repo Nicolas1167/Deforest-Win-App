@@ -1,10 +1,23 @@
-# Deforest a Planet · Windows Save Manager
+# Deforest a Planet | Save Manager
 
-**[Download Save Manager v0.16 for Windows](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest/download/DeforestSaveManager-Windows.zip)** · [Open the tools website](https://deforest.ism-tools.com/) · [View the game on Steam](https://store.steampowered.com/app/5326060/) · [Report a problem](https://github.com/Nicolas1167/Deforest-Win-App/issues)
+**[Download for Windows](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest/download/DeforestSaveManager-Windows.zip)** &nbsp; / &nbsp; [Release notes and SHA-256](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest) &nbsp; / &nbsp; [Website](https://deforest.ism-tools.com/windows.html) &nbsp; / &nbsp; [Steam](https://store.steampowered.com/app/5326060/)
 
-**Portable beta for Windows 10 and 11** | .NET Framework 4.8 | Unsigned | [Release notes and checksums](https://github.com/Nicolas1167/Deforest-Win-App/releases/tag/v0.16)
+Back up your current planet while you play. Switch between runs or bring your **itch.io** and **Android** progress to Steam from one portable Windows app.
 
-Keep several runs of **Deforest a Planet** on the same PC, return to an earlier planet or bring your progress from itch.io or Android to Steam.
+![Save Manager showing the current planet, playtime and Back up now button](docs/images/home.png)
+
+**Windows 10 and 11** &nbsp; / &nbsp; .NET Framework 4.8 &nbsp; / &nbsp; Portable beta &nbsp; / &nbsp; Unsigned
+
+### Choose your route
+
+Use **Save Manager** for guided transfers and restores. Prefer to handle the files yourself? The [standalone exporter and manual guide](https://github.com/Nicolas1167/Deforest-a-Planet-Save-Exporter) work without the Windows app.
+
+| Manage your runs | Import a save |
+| --- | --- |
+| ![Backup history with source, planet, playtime and recovery files](docs/images/saves.png) | ![Import from a file, itch.io or Android](docs/images/import.png) |
+| Rename a run, expand its recovery file with **+**, or select one to restore. | Choose a file with any name or open the guide for your platform. |
+
+*Screenshots from v0.16.*
 
 | Starting point | What you want to do | What you need |
 | --- | --- | --- |
@@ -35,6 +48,8 @@ Click **Back up now**. You can keep playing while it runs. The manager copies th
 Open **Save manager**, select the snapshot and click **Rename** to give it a label like “Before prestige”. Identical saves share one snapshot. The Source column distinguishes **Manual**, **AutoBackup** and **Import**. Expand **+** to see a recovery file.
 
 ## itch.io to PC
+
+> **Temporary manual setup** &mdash; Google is reviewing the Chrome Web Store submission. Approval can take several weeks. The app includes the extension, so you can follow the steps below today.
 
 1. Expand **Import** and choose **itch.io**, then choose Chrome or Edge. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
 2. The selected browser opens with the extensions address copied. If a blank tab appears, press **Ctrl + L**, **Ctrl + V**, then **Enter**. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
