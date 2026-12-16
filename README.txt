@@ -1,4 +1,4 @@
-DEFOREST A PLANET   /   SAVE MANAGER 0.16
+DEFOREST A PLANET   /   SAVE MANAGER 0.16.1
 Unofficial Windows beta by Nicolas1167
 
 Extract the ZIP. Run DeforestSaveManager.exe from a writable local folder.
@@ -14,7 +14,7 @@ Choose Import > Android / USB. Open https://deforest.ism-tools.com/ in desktop C
 
 ITCH.IO   /   CHROME AND EDGE
 Choose Chrome or Edge. The browser opens and the extensions address is copied. If a blank tab opens, press Ctrl+L, Ctrl+V, Enter. Enable Developer mode. Click Next, then Prepare and copy folder. In the browser click Load unpacked, paste the path and select the folder. Copy all instructions is available on every screen.
-Expand Import and click itch.io / Chrome or Edge. In the browser profile used to play, load the exporter once. Skip setup if already installed. The manager extracts a verified copy of the bundled extension under %LOCALAPPDATA%\ISM Tools\Deforest. Keep the folder in place until removing the extension via your browser. No browser settings change automatically.
+Manual installation is temporary while Google reviews the Chrome Web Store submission. Expand Import, click itch.io and choose Chrome or Edge. In the browser profile used to play, load the exporter once. Skip setup if already installed. The manager extracts a verified copy of the bundled extension under %LOCALAPPDATA%\ISM Tools\Deforest. Keep the folder in place until removing the extension via your browser. No browser settings change automatically.
 Open the itch.io game, let it autosave, then use the extension to Download save. Find latest in Downloads checks for deforest-save-11.json and numbered downloads. Review the date and planet. Use Choose file for other locations. Import still needs confirmation.
 
 Opening another copy requests a normal shutdown of the previous manager. Finish any open dialogs. The new instance waits up to three minutes for the old one to exit.

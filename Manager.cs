@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Web.Script.Serialization;
 using System.Threading;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("0.16.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.16.1.0")]
 [assembly:System.Reflection.AssemblyProduct("Deforest a Planet - Save Manager")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright 2026 Nicolas1167")]
 class Save {
@@ -375,7 +375,7 @@ class SetupGuide:Form {
  string Guide(){
  if(mobile)return "On your PC, open "+AndroidSite+" in Chrome or Edge. Save and close the Android game. Use a USB data cable and follow the website instructions. Download deforest-save-11.json, disconnect and turn off USB debugging. Return to Save Manager, select the file and review the planet and date before importing.";
  return "Deforest a Planet - itch.io to Steam\r\n"+
- "1. Use the browser profile you played in. Paste chrome://extensions in Chrome or edge://extensions in Edge. Press Enter.\r\n"+
+ "Manual setup is temporary pending Chrome Web Store approval.\r\n\r\n1. Use the browser profile you played in. Paste chrome://extensions in Chrome or edge://extensions in Edge. Press Enter.\r\n"+
  "2. Turn on Developer mode. In Save Manager, click Prepare and copy folder. In the browser, click Load unpacked. Paste the path into the Folder field and click Select Folder. Keep that folder in place.\r\n"+
  (folder==""?"":"Extension folder: "+folder+"\r\n")+
  "3. Open "+BrowserExport.Game+" and let the game autosave. Open Extensions > "+root+" > Download save.\r\n"+
@@ -403,7 +403,7 @@ class SetupGuide:Form {
  if(n==0){
  title.Text="Where did you play?";
  body.Text="Choose the browser you played in. It opens with the Extensions address copied. If you see a blank tab, press Ctrl + L, Ctrl + V, then Enter.\r\n\r\nUse the profile that holds your game progress.";
- primary.Text="Google Chrome";secondary.Text="Microsoft Edge";
+ primary.Text="Google Chrome";secondary.Text="Microsoft Edge";status.Text="Manual setup is temporary while Google reviews the Chrome Web Store submission.";
  skip.Text="Already installed? Go straight to the game";
  }else if(n==1){
  title.Text="Open Extensions in "+browser;
@@ -516,7 +516,7 @@ class Window:Form{
  ClientSize=new Size(644,316);
  Add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},22,10,48,48);
  L("Deforest a Planet",80,9,356,46,23,green);
- L("SAVE MANAGER   /   0.16",445,14,180,32,10,muted);
+ L("SAVE MANAGER   /   0.16.1",445,14,180,32,10,muted);
  L("CURRENT STEAM SAVE",24,62,590,20,9,muted);
  current=L("",24,82,598,29,11,Color.White);
  int start=Controls.Count;
@@ -568,7 +568,7 @@ class Window:Form{
  foreach(var c in imports){c.Top+=121;c.Visible=false;}
  foreach(var c in settings){c.Top+=23;c.Visible=false;}
  
- Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.16");Reload();});
+ Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.16.1");Reload();});
  }
  Button restore,rename,delete;
  void Display(Save s){
@@ -737,7 +737,7 @@ class Window:Form{
  }catch(Exception ex){Run(()=>{throw ex;});}
  finally{v.guard=before;busy=false;Enabled=true;}
  }
- void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.16\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
+ void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.16.1\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
 }
 class Program{
  const string Key=@"Local\DeforestPlanetSaveManager01";
