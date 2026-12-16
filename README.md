@@ -1,6 +1,8 @@
 # Deforest a Planet · Windows Save Manager
 
-**[Download the Windows ZIP](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest/download/DeforestSaveManager-Windows.zip)** · [Open the tools website](https://deforest.ism-tools.com/) · [View the game on Steam](https://store.steampowered.com/app/5326060/) · [Report a problem](https://github.com/Nicolas1167/Deforest-Win-App/issues)
+**[Download Save Manager v0.16 for Windows](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest/download/DeforestSaveManager-Windows.zip)** · [Open the tools website](https://deforest.ism-tools.com/) · [View the game on Steam](https://store.steampowered.com/app/5326060/) · [Report a problem](https://github.com/Nicolas1167/Deforest-Win-App/issues)
+
+**Portable beta for Windows 10 and 11** | .NET Framework 4.8 | Unsigned | [Release notes and checksums](https://github.com/Nicolas1167/Deforest-Win-App/releases/tag/v0.16)
 
 Keep several runs of **Deforest a Planet** on the same PC, return to an earlier planet or bring your progress from itch.io or Android to Steam.
 
@@ -18,7 +20,7 @@ Keep several runs of **Deforest a Planet** on the same PC, return to an earlier 
 
 1. [Download DeforestSaveManager-Windows.zip](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest/download/DeforestSaveManager-Windows.zip). In File Explorer, right-click the ZIP and choose **Extract All**. Pick a folder you can write to.
 2. If you've never played on Steam, launch the game once to create a save. Quit and let Steam Cloud finish syncing.
-3. Press **Windows + R**, paste the path below and press **Enter**. Copy the entire folder somewhere safe before your first import.
+3. Paste this path into the address bar of any File Explorer window or press **Windows + R** and paste it there. Press **Enter**. Copy the entire folder somewhere safe before your first import.
 
    ```text
    %USERPROFILE%\AppData\LocalLow\Venusian Games\Deforest a Planet
@@ -30,18 +32,18 @@ Keep several runs of **Deforest a Planet** on the same PC, return to an earlier 
 
 Click **Back up now**. You can keep playing while it runs. The manager copies the last save written to disk, so wait for an autosave if you just reached a milestone.
 
-Open **Save manager**, select the snapshot and click **Rename** to give it a label like “Before prestige”. Identical saves share one snapshot.
+Open **Save manager**, select the snapshot and click **Rename** to give it a label like “Before prestige”. Identical saves share one snapshot. The Source column distinguishes **Manual**, **AutoBackup** and **Import**. Expand **+** to see a recovery file.
 
 ## itch.io to PC
 
 1. Expand **Import** and choose **itch.io**, then choose Chrome or Edge. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
 2. The selected browser opens with the extensions address copied. If a blank tab appears, press **Ctrl + L**, **Ctrl + V**, then **Enter**. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
 3. Open [Deforest a Planet on itch.io](https://venusian-games.itch.io/deforest-a-planet), check your progress and let it autosave. With the game tab active, open **Save Exporter for Deforest a Planet** and click **Download save**.
-4. In Save Manager, click **Find latest in Downloads**. Check the date and planet, then [import the selected file](#import-a-save). Your browser save stays in place.
+4. In Save Manager, click **I downloaded my save**, then **Find latest in Downloads**. Check the date and planet, then [import the selected file](#import-a-save). Your browser save stays in place.
 
 ## Android to PC
 
-1. Save and close the game on your phone. In **Import**, choose **Android / USB** and select Chrome or Edge to open the [Android to PC Save Exporter](https://deforest.ism-tools.com/#requirements) in Chrome or Edge on your PC.
+1. Save and close the game on your phone. In **Import**, choose **Android / USB** and select Chrome or Edge to open the [Android to PC Save Exporter](https://deforest.ism-tools.com/#requirements) on your PC.
 2. Follow the USB debugging instructions, connect your unlocked phone with a USB data cable and approve the connection on your phone.
 3. Click **Find save files**. Download `deforest-save-11.json` and its `.bak` if available. Disconnect and turn off USB debugging.
 4. Return to the manager and click **I downloaded my save**. Check the date and planet, then [import the JSON file](#import-a-save). **Compatibility across game versions is unconfirmed.** Keep the original files on your phone until you've verified your progress on Steam.
@@ -61,7 +63,7 @@ Close the game and wait for Steam Cloud. Expand **Save manager**, choose a snaps
 
 Click **+** in the **Recovery** column to inspect a separate recovery copy. **Same** means both files contained identical progress.
 
-Deleting a snapshot also removes its linked recovery files unless another snapshot needs them. Review the full list before confirming. The active Steam files stay untouched.
+Use **Ctrl + click** for individual rows or **Shift + click** for a range. Deleting a snapshot also removes its linked recovery files unless another snapshot needs them. Review the full list before confirming. The active Steam files stay untouched.
 
 ## Troubleshooting
 
