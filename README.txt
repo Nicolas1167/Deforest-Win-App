@@ -11,7 +11,7 @@ Start with PC for everyday backups. Back up now always records the active profil
 
 1. Upgrading from an earlier release? Back up your current game. Open Save history and choose Rename active profile if you want another name. All saves includes your earlier backups and labels.
 2. In All saves, Ctrl-click or Shift-click related main versions. Choose Add to profile and type a name or select one. The top selected version becomes the resume point. Repeat for each run. Adding versions leaves Steam alone.
-3. Choose a name under View history. Switch backs up the active run and loads the chosen profile's resume point. Restore lets you go back to a specific version. Close the game first or enable automatic cycling in Settings.
+3. Choose a name under Browse profile. Switch backs up the active run and loads the chosen profile's resume point. Restore lets you go back to a specific version. Close the game first or enable automatic cycling in Settings.
 4. When importing, choose the destination profile or type a new name. Use Remove from profile to detach entries without deleting files. Delete removes archived files after confirmation. Shared versions must be detached first.
 
 Profiles are local to this Windows user. Copy the whole backup folder, including profiles.json, when moving your history. Steam Cloud and external file changes cannot tell the manager which profile you intended. Verify the active name before backing up.
@@ -82,7 +82,7 @@ The app has no networking or telemetry. Do not publish personal saves.
 
 RECOVERY
 If a file is unreadable the app may refuse to proceed. Close the game.
-Copy the entire live folder elsewhere. Open Backups, select a known good
+Copy the entire live folder elsewhere. Open Backup folder, select a known good
 snapshot and copy it into the game folder under both live filenames above.
 Keep the original archive intact. Verify in game. File replacement is atomic
 per file, not across the pair. A crash may require manual recovery.

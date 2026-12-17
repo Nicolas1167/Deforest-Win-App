@@ -6,7 +6,7 @@ Back up your current planet while you play. Switch between runs or bring your **
 
 ![Save Manager showing the current planet, playtime and Back up now button](docs/images/home.png)
 
-**Windows 10 and 11** &nbsp; / &nbsp; .NET Framework 4.8 &nbsp; / &nbsp; Portable beta &nbsp; / &nbsp; Unsigned
+**v0.19** &nbsp; / &nbsp; **Windows 10 and 11** &nbsp; / &nbsp; .NET Framework 4.8 &nbsp; / &nbsp; Portable beta &nbsp; / &nbsp; Unsigned
 
 ### Choose your route
 
@@ -17,7 +17,7 @@ Use **Save Manager** for guided transfers and restores. Prefer to handle the fil
 | ![Backup history with source, planet, playtime and recovery files](docs/images/saves.png) | ![Import from a file, itch.io or Android](docs/images/import.png) |
 | Rename a run, expand its recovery file with **+**, or select one to restore. | Choose a file with any name or open the guide for your platform. |
 
-*Screenshots from v0.16.*
+*Windows v0.19 with sample saves.*
 
 | Starting point | What you want to do | What you need |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Start with PC for everyday backups. Back up now always records the active profil
 
 1. Upgrading from an earlier release? Back up your current game. Open Save history and choose Rename active profile if you want another name. All saves includes your earlier backups and labels.
 2. In All saves, Ctrl-click or Shift-click related main versions. Choose Add to profile and type a name or select one. The top selected version becomes the resume point. Repeat for each run. Adding versions leaves Steam alone.
-3. Choose a name under View history. Switch backs up the active run and loads the chosen profile's resume point. Restore lets you go back to a specific version. Close the game first or enable automatic cycling in Settings.
+3. Choose a name under Browse profile. Switch backs up the active run and loads the chosen profile's resume point. Restore lets you go back to a specific version. Close the game first or enable automatic cycling in Settings.
 4. When importing, choose the destination profile or type a new name. Use Remove from profile to detach entries without deleting files. Delete removes archived files after confirmation. Shared versions must be detached first.
 
 Profiles are local to this Windows user. Copy the whole backup folder, including profiles.json, when moving your history. Steam Cloud and external file changes cannot tell the manager which profile you intended. Verify the active name before backing up.
@@ -62,7 +62,7 @@ Open **Save history**, select the snapshot and click **Rename** to give it a lab
 
 > **Temporary manual setup** &mdash; Google is reviewing the Chrome Web Store submission. Approval can take several weeks. The app includes the extension, so you can follow the steps below today.
 
-1. Expand **Import** and choose **itch.io**, then choose Chrome or Edge. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
+1. Expand **Import** and choose **itch.io guide**, then choose Chrome or Edge. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
 2. Read the instructions, then click **Open Chrome and copy address** or **Open Edge and copy address**. If a blank tab appears, press **Ctrl + L**, **Ctrl + V**, then **Enter**. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
 3. Open [Deforest a Planet on itch.io](https://venusian-games.itch.io/deforest-a-planet), check your progress and let it autosave. With the game tab active, open **Save Exporter for Deforest a Planet** and click **Download save**.
 4. In Save Manager, click **I downloaded my save**, then **Find latest in Downloads**. Check the date and planet, then [import the selected file](#import-a-save). Your browser save stays in place.
