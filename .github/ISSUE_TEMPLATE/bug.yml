@@ -1,0 +1,30 @@
+name: Report a problem
+description: Help reproduce a save tool or website issue.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. Never attach saves, raw logs, tokens, personal paths or device identifiers."
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version or website page
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system, browser and game version
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the source and destination platforms and any redacted error message.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+    validations:
+      required: true

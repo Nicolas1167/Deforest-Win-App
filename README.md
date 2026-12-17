@@ -6,7 +6,7 @@ Back up your current planet while you play. Switch between runs or bring your **
 
 ![Save Manager showing the current planet, playtime and Back up now button](docs/images/home.png)
 
-**v0.19** &nbsp; / &nbsp; **Windows 10 and 11** &nbsp; / &nbsp; .NET Framework 4.8 &nbsp; / &nbsp; Portable beta &nbsp; / &nbsp; Unsigned
+**v0.20** &nbsp; / &nbsp; **Windows 10 and 11** &nbsp; / &nbsp; .NET Framework 4.8 &nbsp; / &nbsp; Portable beta &nbsp; / &nbsp; Unsigned
 
 ### Choose your route
 
@@ -17,7 +17,7 @@ Use **Save Manager** for guided transfers and restores. Prefer to handle the fil
 | ![Backup history with source, planet, playtime and recovery files](docs/images/saves.png) | ![Import from a file, itch.io or Android](docs/images/import.png) |
 | Rename a run, expand its recovery file with **+**, or select one to restore. | Choose a file with any name or open the guide for your platform. |
 
-*Windows v0.19 with sample saves.*
+*Save history shown in v0.19. The v0.20 update bundles Save Exporter 1.2.0.*
 
 | Starting point | What you want to do | What you need |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Use **Save Manager** for guided transfers and restores. Prefer to handle the fil
 
 > **Back up your Steam save first.** Importing or restoring replaces both your active save and its recovery file. Progress from two runs cannot be merged.
 
-## Profiles and history in v0.19
+## Profiles and history in v0.20
 
 Start with PC for everyday backups. Back up now always records the active profile, even while you preview another history. Identical saves reuse one archived copy.
 
@@ -60,7 +60,7 @@ Open **Save history**, select the snapshot and click **Rename** to give it a lab
 
 ## itch.io to PC
 
-> **Temporary manual setup** &mdash; Google is reviewing the Chrome Web Store submission. Approval can take several weeks. The app includes the extension, so you can follow the steps below today.
+> **Temporary manual setup** &mdash; Use the GitHub package until a Chrome Web Store link is available. The app includes the extension, so you can follow the steps below today.
 
 1. Expand **Import** and choose **itch.io guide**, then choose Chrome or Edge. Use the same browser profile you played in. If the exporter is already installed, skip to step 3.
 2. Read the instructions, then click **Open Chrome and copy address** or **Open Edge and copy address**. If a blank tab appears, press **Ctrl + L**, **Ctrl + V**, then **Enter**. Enable **Developer mode**. In the manager, click **Next**, then **Prepare and copy folder**. In the browser, click **Load unpacked**, paste the path into **Folder** and click **Select Folder**. Keep that folder in place while the extension is installed.
@@ -106,12 +106,14 @@ Windows 10 or 11 · .NET Framework 4.8 · Portable beta · Unsigned executable. 
 
 The manager stores backups in **Deforest a Planet Backups** beside the game save folder. Moving the EXE leaves backups and settings in place. The manager has no telemetry or automatic updates. Saves may contain device identifiers and logs may include personal paths. Keep both out of public issues.
 
+[Privacy](https://deforest.ism-tools.com/privacy.html) | [Support](https://deforest.ism-tools.com/support.html)
+
 ## Source and license
 
 [Browse the C# source](Manager.cs) · [Build and test instructions](BUILD.txt) · [Full user guide](README.txt) · [Browser extension](https://github.com/Nicolas1167/Deforest-a-Planet-Save-Exporter)
 
 To build locally, extract the full source archive and run **Build.cmd** with the .NET Framework compiler installed. Keep **Exporter.zip** intact.
 
-Copyright 2026 Nicolas1167. Free for personal use. All rights reserved. The bundled Save Exporter 1.1.0 includes its own GPL-3.0-only license and source in Exporter.zip.
+Copyright 2026 Nicolas1167. Free for personal use. All rights reserved. The bundled Save Exporter 1.2.0 includes its own GPL-3.0-only license and source in Exporter.zip.
 
 Unofficial community tool. No affiliation with Venusian Games, Valve or Steam. Use at your own risk.

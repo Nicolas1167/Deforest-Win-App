@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Web.Script.Serialization;
 using System.Threading;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("0.19.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.20.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Deforest a Planet - Save Manager")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright 2026 Nicolas1167")]
 class Save {
@@ -437,8 +437,8 @@ static class BrowserExport {
  byte[] zip;
  using(var stream=typeof(BrowserExport).Assembly.GetManifestResourceStream("Exporter.zip"))
  using(var buffer=new MemoryStream()){stream.CopyTo(buffer);zip=buffer.ToArray();}
- using(var hash=SHA256.Create())if(BitConverter.ToString(hash.ComputeHash(zip)).Replace("-","")!="4656870B18AFF56A65D97EA61A04A6366F06446CF12222C378A42BDEA0262087")throw new IOException("Bundled exporter verification failed.");
- string folder=Path.Combine(parent,"Save Exporter 1.1.0");
+ using(var hash=SHA256.Create())if(BitConverter.ToString(hash.ComputeHash(zip)).Replace("-","")!="7D7133D61C8C5FB9A35347F43BF360F2832FE0AE3D8663DECBFCFD2AF36E675D")throw new IOException("Bundled exporter verification failed.");
+ string folder=Path.Combine(parent,"Save Exporter 1.2.0");
  if(Directory.Exists(folder))folder+=" "+Guid.NewGuid().ToString("N").Substring(0,8);
  using(var archive=new System.IO.Compression.ZipArchive(new MemoryStream(zip))){
  foreach(var entry in archive.Entries){
@@ -708,7 +708,7 @@ class Window:Form{
  DoubleBuffered=true;
  ClientSize=new Size(824,320);
  L("Deforest a Planet",112,9,435,39,19,Color.White);
- L("SAVE MANAGER    /    PORTABLE    0.19",115,47,410,21,9,green);
+ L("SAVE MANAGER    /    PORTABLE    0.20",115,47,410,21,9,green);
  var tile=Color.FromArgb(19,31,49);
  activeTitle=L("ACTIVE PROFILE",42,97,390,22,9,green);
  current=L("",42,120,395,33,11,Color.White);
@@ -792,7 +792,7 @@ profiles.SelectedIndexChanged+=(o,e)=>{if(!filling)Run(()=>{if(view!=1)PanelView
  }
  foreach(Control c in Controls)c.TabIndex=100+c.Top*1000+c.Left;
  backup.TabIndex=0;profiles.TabIndex=1;resume.TabIndex=2;
-Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.19");Reload();});
+Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.20");Reload();});
  }
  Button restore,rename,delete;
  void Display(Save s){
@@ -983,7 +983,7 @@ target=null;Reload(null);
  }catch(Exception ex){Run(()=>{throw ex;});}
  finally{v.guard=before;busy=false;Enabled=true;}
  }
- void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.19\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
+ void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.20\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.2.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
 }
 class Program{
  const string Key=@"Local\DeforestPlanetSaveManager01";

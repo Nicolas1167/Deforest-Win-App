@@ -1,4 +1,4 @@
-DEFOREST A PLANET   /   SAVE MANAGER 0.19
+DEFOREST A PLANET   /   SAVE MANAGER 0.20
 Unofficial Windows beta by Nicolas1167
 
 Extract the ZIP. Run DeforestSaveManager.exe from a writable local folder.
@@ -94,4 +94,4 @@ Game assets and trademarks belong to their owners. No game files included.
 Provided as is without warranty to the extent permitted by applicable law.
 You accept the risk of data loss. Mandatory legal rights are unaffected.
 The license of the browser extension does not apply to this standalone app.
-The bundled unmodified Save Exporter 1.1.0 is separately licensed under GPL-3.0-only. Its complete source and LICENSE are in Exporter.zip inside the EXE, extracted by Prepare extension, and in the source package.
+The bundled unmodified Save Exporter 1.2.0 is separately licensed under GPL-3.0-only. Its complete source and LICENSE are in Exporter.zip inside the EXE, extracted by Prepare extension, and in the source package.
