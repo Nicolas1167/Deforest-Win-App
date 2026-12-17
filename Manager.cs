@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Web.Script.Serialization;
 using System.Threading;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("0.17.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.18.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Deforest a Planet - Save Manager")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright 2026 Nicolas1167")]
 class Save {
@@ -43,7 +43,93 @@ class Save {
  }
  public override string ToString(){return label+"    /    "+info+(copies.Count>0?"     + .bak":recovery?"     .bak":"");}
 }
+
+// Ordered references to immutable archives. The first entry is the resume point.
+class ProfileBook {
+ public string Active {get;set;}
+ public Dictionary<string,List<string>> Runs {get;set;}
+ public ProfileBook(){
+  Active="PC";
+  Runs=new Dictionary<string,List<string>>{{Active,new List<string>()}};
+ }
+ public string Name(string input){
+  string n=(input??"").Trim();
+  if(n.Length==0||n.Length>32||n.Any(char.IsControl)||String.Equals(n,"All saves",StringComparison.OrdinalIgnoreCase))
+   throw new IOException("Choose a profile name of 1 to 32 characters.");
+  return Runs.Keys.FirstOrDefault(x=>String.Equals(x,n,StringComparison.OrdinalIgnoreCase))??n;
+ }
+ public void Record(string name,string id){
+  if(!Runs.ContainsKey(name))Runs.Add(name,new List<string>());
+  var history=Runs[name];history.Remove(id);history.Insert(0,id);
+ }
+ public string Owner(string id){
+  if(Runs[Active].Contains(id))return Active;
+  return Runs.Keys.FirstOrDefault(k=>Runs[k].Contains(id));
+ }
+ public List<Save> History(string name,List<Save> rows){
+  if(name==null)return rows;
+  var map=rows.ToDictionary(x=>x.id);
+  return Runs[name].Where(map.ContainsKey).Select(id=>map[id]).ToList();
+ }
+ public Save Latest(string name,List<Save> rows){
+  var id=Runs[name].FirstOrDefault();
+  var save=rows.FirstOrDefault(x=>x.id==id);
+  if(save==null)throw new IOException("The latest version is missing or unreadable. Choose a verified version in Save manager.");
+  return save;
+ }
+}
 class Vault {
+ string bookFile {get{return Path.Combine(root,"profiles.json");}}
+ public ProfileBook Profiles {get;private set;}
+ ProfileBook ReadProfiles(){
+  if(!File.Exists(bookFile))return new ProfileBook();
+  var book=new JavaScriptSerializer().Deserialize<ProfileBook>(File.ReadAllText(bookFile));
+  if(book==null||book.Runs==null||!book.Runs.ContainsKey(book.Active)||book.Runs.Values.Any(x=>x==null))
+   throw new IOException("Invalid profile index. Check profiles.json and profiles.previous in Backups.");
+  return book;
+ }
+ void Update(Action<ProfileBook> change){
+  var json=new JavaScriptSerializer();
+  var book=json.Deserialize<ProfileBook>(json.Serialize(Profiles));
+  change(book);
+  string tmp=bookFile+"."+Guid.NewGuid().ToString("N");
+  try{
+   File.WriteAllText(tmp,json.Serialize(book));
+   if(File.Exists(bookFile))File.Replace(tmp,bookFile,Path.Combine(root,"profiles.previous"));
+   else File.Move(tmp,bookFile);
+   Profiles=book;
+  }finally{if(File.Exists(tmp))File.Delete(tmp);}
+ }
+ public void AddVersions(string input,IEnumerable<Save> versions){
+  string name=Profiles.Name(input);
+  var rows=versions.ToArray();
+  if(rows.Length==0||rows.Any(x=>x.paired||!Same(x.path,x)))throw new IOException("Select verified main versions first.");
+  Update(p=>{foreach(var x in rows.Reverse())p.Record(name,x.id);});
+  Log("Added versions to profile "+rows.Length);
+ }
+ public void Unlink(string name,string[] ids){
+  if(name==null||!Profiles.Runs.ContainsKey(name)||ids.Length==0)throw new IOException("Select a profile and at least one version.");
+  Update(p=>{
+   p.Runs[name].RemoveAll(id=>ids.Contains(id));
+   if(p.Runs[name].Count==0&&name!=p.Active)p.Runs.Remove(name);
+  });
+  Log("Detached versions "+ids.Length);
+ }
+ public void RenameProfile(string input){
+  string name=Profiles.Name(input);
+  if(name==Profiles.Active)name=input.Trim();
+  if(name==Profiles.Active)return;
+  if(Profiles.Runs.ContainsKey(name))throw new IOException("That profile already exists.");
+  Update(p=>{p.Runs.Add(name,p.Runs[p.Active]);p.Runs.Remove(p.Active);p.Active=name;});
+ }
+ void Remember(Save previous,Save target,string destination){
+  Update(p=>{
+   if(previous!=null)p.Record(p.Active,previous.id);
+   p.Active=destination;
+   p.Record(destination,target.id);
+  });
+ }
+
  public const string Name="deforest-save-11.json";
  public string main,root,log;
  public bool guard=true;
@@ -51,7 +137,7 @@ class Vault {
  main=Path.Combine(parent,"Deforest a Planet",Name);
  root=Path.Combine(parent,"Deforest a Planet Backups");
  Directory.CreateDirectory(root);
- log=Path.Combine(root,"manager.log");
+ log=Path.Combine(root,"manager.log");Profiles=ReadProfiles();
  guard=!File.Exists(Path.Combine(root,"guard.off"));
  }
  public void Log(string s){File.AppendAllText(log,DateTime.Now.ToString("s")+"  "+s+Environment.NewLine);}
@@ -60,6 +146,7 @@ class Vault {
  if(dir.Parent.FullName!=root||!List().Any(x=>x.path==s.path&&x.id==s.id)||
  (dir.Attributes&FileAttributes.ReparsePoint)!=0||(File.GetAttributes(s.path)&FileAttributes.ReparsePoint)!=0)
  throw new IOException("Backup changed. Reopen the manager before deleting.");
+ if(Profiles.Owner(s.id)!=null)Update(p=>{foreach(var key in p.Runs.Keys.ToArray())if(p.Runs[key].Remove(s.id)&&p.Runs[key].Count==0&&key!=p.Active)p.Runs.Remove(key);});
  Log("Removing snapshot "+s.id);
  File.Delete(s.path);
  if(!Directory.EnumerateFileSystemEntries(dir.FullName).Any())Directory.Delete(dir.FullName);
@@ -193,7 +280,7 @@ class Vault {
  Save b;var c=StablePair(out b,180);
  if(c==null)throw new IOException("Wait for the game to save progress to disk first.");
  Archive(c,"Manual");Archive(b,"Recovery");Pair(c,b);
- Log("Live backup verified "+c.id);
+ Update(p=>p.Record(p.Active,c.id));Log("Live backup verified "+c.id);
  }
  static bool Same(string p,Save s){return s==null?!File.Exists(p):File.Exists(p)&&new Save(p).id==s.id;}
  static void Put(string p,Save s,Save expected){
@@ -204,11 +291,12 @@ class Vault {
  if(expected==null)File.Move(tmp,p);else File.Replace(tmp,p,null);
  }finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
- public void Switch(Save target,Save previous){
+ public void Switch(Save target,Save previous,string profile=null){
+ string destination=Profiles.Name(profile??Profiles.Active);
  Guard();
  if(!Directory.Exists(Path.GetDirectoryName(main)))throw new IOException("Launch the Steam game once, then close it.");
  if(!Same(main,previous)||!Same(target.path,target))throw new IOException("Save changed. Try again.");
- if(previous!=null&&previous.id==target.id){Archive(target,"Imported");Log("Verified "+target.id);return;}
+ if(previous!=null&&previous.id==target.id){Archive(target,"Imported");Pair(target,null);Remember(previous,target,destination);Log("Verified "+target.id);return;}
  string bak=main+".bak";
  Save b=File.Exists(bak)?new Save(bak):null;
  Archive(previous,"AutoBackup");Archive(b,"Recovery");Pair(previous,b);Archive(target,"Imported");Pair(target,null);
@@ -219,6 +307,7 @@ class Vault {
  Put(bak,target,b);changed=true;
  Guard();Put(main,target,previous);
  if(!Same(main,target)||!Same(bak,target))throw new IOException("Verification failed.");
+ Remember(previous,target,destination);
  }catch{
  if(changed){
  if(Same(main,target)){if(previous==null)File.Delete(main);else Put(main,previous,target);}
@@ -342,6 +431,7 @@ class SetupGuide:Form {
  Label title=new Label(),progress=new Label(),status=new Label();
  TextBox body=new TextBox(),value=new TextBox();
  Button primary,secondary,next,back,copyAll,skip;
+ bool manualBrowser;
  string browser{get{return edge?"Edge":"Chrome";}}
  string address{get{return edge?"edge://extensions":"chrome://extensions";}}
  const string root="Save Exporter for Deforest a Planet";
@@ -350,6 +440,7 @@ class SetupGuide:Form {
  var b=Put(new Button{Text=text,Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat,BackColor=bright?lime:panel,ForeColor=bright?dark:Color.White},x,y,w,38);
  b.FlatAppearance.BorderSize=0;b.Click+=(o,e)=>{try{run();}catch(Exception ex){MessageBox.Show(this,ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Information);}};return b;
  }
+ internal Action<string> OpenDefault=url=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
  internal const string AndroidSite="https://deforest.ism-tools.com/";
  readonly bool mobile;
  public SetupGuide(bool android=false){
@@ -359,21 +450,34 @@ class SetupGuide:Form {
  Put(progress,24,17,538,22).ForeColor=lime;
  Put(title,22,44,548,43).Font=new Font("Segoe UI",17,FontStyle.Bold);
  foreach(var t in new[]{body,value}){t.ReadOnly=true;t.Multiline=true;t.BorderStyle=BorderStyle.None;t.BackColor=dark;t.ForeColor=Color.White;t.ShortcutsEnabled=true;t.TabStop=true;}
- Put(body,24,94,538,89);Put(value,24,184,538,48);value.ForeColor=lime;value.Click+=(o,e)=>{if(step==1)primary.PerformClick();};
+ Put(body,24,94,538,89);Put(value,24,184,538,48);value.ForeColor=lime;value.Click+=(o,e)=>{if(step==1)primary.PerformClick();else if(manualBrowser)Copy(folder,"Folder path copied.");};
  primary=Make("",24,239,268,MainAction,true);
  secondary=Make("",302,239,260,Other);
  Put(status,24,288,538,46).ForeColor=lime;
- back=Make("Back",24,339,86,()=>ShowStep(step-1));
+ back=Make("Back",24,339,86,()=>ShowStep(manualBrowser?0:step-1));
  copyAll=Make("Copy all instructions",119,339,197,()=>Copy(Guide(),"All instructions copied."));
  next=Make("",325,339,237,()=>ShowStep(step+1),true);
- skip=Make("Already installed? Skip to the game",24,387,538,()=>{if(step==0){ShowStep(1);status.Text="Choose your browser above or skip setup for Chrome.";}else ShowStep(3);});
+ skip=Make("Already installed? Skip to the game",24,387,538,()=>{
+ if(mobile){
+  try{OpenDefault(AndroidSite);status.Text="WebUSB required. If unavailable, try Chrome or Edge.";}
+  catch{Copy(AndroidSite,"Link copied. Paste it into a WebUSB browser.");}
+  return;
+ }
+ if(step==0){
+  if(folder=="")folder=BrowserExport.Prepare(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ISM Tools","Deforest"));
+  Copy(folder,"Folder copied. Enable Developer mode > Load unpacked. After export, choose your file.");
+  manualBrowser=true;ShowStep(4);progress.Text="ITCH.IO    /    OTHER CHROMIUM BROWSER";title.Text="Install and export manually";body.Text="1. In Extensions, enable Developer mode > Load unpacked.\r\n2. Paste the copied folder path. Keep that folder in place.\r\n3. Open your itch.io game and use Save Exporter > Download save.";value.Text=folder;status.Text="Folder copied. Choose the downloaded save below. Firefox is not supported by this package.";
+  return;
+ }
+ ShowStep(3);});
  if(mobile)Text="Deforest a Planet   /   Android USB";
  ShowStep(0);
  ActiveControl=primary;
  Shown+=(o,e)=>{primary.Focus();body.DeselectAll();value.DeselectAll();};
  }
  string Guide(){
- if(mobile)return "On your PC, open "+AndroidSite+" in Chrome or Edge. Save and close the Android game. Use a USB data cable and follow the website instructions. Download deforest-save-11.json, disconnect and turn off USB debugging. Return to Save Manager, select the file and review the planet and date before importing.";
+ if(manualBrowser)return "Enable Developer mode in Extensions. Load unpacked folder "+folder+". Keep it in place. Open "+BrowserExport.Game+" in the profile where you played. Use Save Exporter > Download save, then choose the downloaded file.";
+ if(mobile)return "On your PC, open "+AndroidSite+" in a WebUSB browser (Chrome, Edge or Opera). Save and close the Android game. Use a USB data cable and follow the website instructions. Download deforest-save-11.json, disconnect and turn off USB debugging. Return to Save Manager, select the file and review the planet and date before importing.";
  return "Deforest a Planet - itch.io to Steam\r\n"+
  "Manual setup is temporary pending Chrome Web Store approval.\r\n\r\n1. Use the browser profile you played in. Paste chrome://extensions in Chrome or edge://extensions in Edge. Press Enter.\r\n"+
  "2. Turn on Developer mode. In Save Manager, click Prepare and copy folder. In the browser, click Load unpacked. Paste the path into the Folder field and click Select Folder. Keep that folder in place.\r\n"+
@@ -383,16 +487,16 @@ class SetupGuide:Form {
  }
  void Copy(string text,string hint){WriteClipboard(text);status.Text=hint;}
  void ShowStep(int n){
- step=n;progress.Text="ITCH.IO    /    "+(n==0?"BROWSER":browser.ToUpperInvariant()+"    /    STEP "+n+" OF 4");
+ if(n==0)manualBrowser=false;step=n;progress.Text="ITCH.IO    /    "+(n==0?"BROWSER":browser.ToUpperInvariant()+"    /    STEP "+n+" OF 4");
  status.Text=value.Text="";value.Cursor=Cursors.IBeam;back.Enabled=n>0;next.Visible=n>0&&n<4;skip.Visible=n>0&&n<3;
  if(mobile){
  progress.Text=n==0?"ANDROID USB    /    STEP 1 OF 2":"ANDROID USB    /    STEP 2 OF 2";
- skip.Visible=false;next.Visible=n==0;next.Text="I downloaded my save";
+ skip.Visible=n==0;skip.Text="Open in default browser";next.Visible=n==0;next.Text="I downloaded my save";
  if(n==0){
  title.Text="Export your Android save";
  body.Text="1. Save and close the game on your phone. Connect it by USB.\r\n2. Open the exporter below and follow the website instructions.\r\n3. Download deforest-save-11.json, then return here.\r\nDisconnect and turn off USB debugging when finished.";
  value.Text=AndroidSite;primary.Text="Open exporter in Chrome";secondary.Text="Open exporter in Edge";
- status.Text="No extension required. Keep the original Android save.";
+ status.Text="WebUSB required. Use Chrome, Edge or Opera. Firefox lacks WebUSB.";
  }else{
  title.Text="Select your Android save";
  body.Text="Check the filename, date and planet. Downloads may also contain itch.io saves with the same name. Choose the file manually if you are unsure.\r\n\r\nYou will review the save before it replaces any Steam files.";
@@ -404,7 +508,7 @@ class SetupGuide:Form {
  title.Text="Where did you play?";
  body.Text="Choose the browser you played in. You can review the setup steps before opening it.\r\n\r\nUse the profile that holds your game progress.";
  primary.Text="Google Chrome";secondary.Text="Microsoft Edge";status.Text="Manual setup is temporary while Google reviews the Chrome Web Store submission.";
- skip.Text="Already installed? Go straight to the game";
+ skip.Visible=true;skip.Text="Other Chromium browser (experimental) - copy unpacked folder";
  }else if(n==1){
  title.Text="Open Extensions in "+browser;
  body.Text="1. Click Open "+browser+" and copy address below.\r\n2. If a blank tab opens, press Ctrl + L, Ctrl + V, then Enter.\r\n3. Turn on Developer mode. Return here and click Next.";
@@ -494,6 +598,47 @@ class SetupGuide:Form {
  }
 }
 class Window:Form{
+ ComboBox profiles;
+ Label activeTitle;
+ Button resume,addProfile,unlink;
+ bool filling;
+ string Preview {get{return profiles.SelectedIndex<=0?null:profiles.Text;}}
+ void FillProfiles(string wanted){
+  filling=true;
+  try{
+   profiles.Items.Clear();profiles.Items.Add("All saves");
+   foreach(string key in v.Profiles.Runs.Keys)profiles.Items.Add(key);
+   profiles.SelectedIndex=Math.Max(0,profiles.Items.IndexOf(wanted??"All saves"));
+  }finally{filling=false;}
+ }
+ string PromptProfile(string title,string hint,string initial,bool renameOnly=false){
+  using(var box=new Form{Text=title,Font=Font,BackColor=ink,ForeColor=Color.White,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ClientSize=new Size(470,168)}){
+   var help=new Label{Text=hint,ForeColor=green};help.SetBounds(18,14,434,48);
+   var input=new ComboBox{MaxLength=32,BackColor=panel,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
+   if(!renameOnly)foreach(string key in v.Profiles.Runs.Keys)input.Items.Add(key);
+   input.Text=initial;input.SetBounds(18,65,434,30);
+   var ok=new Button{Text=title,DialogResult=DialogResult.OK,FlatStyle=FlatStyle.Flat,BackColor=green,ForeColor=ink};
+   var cancel=new Button{Text="Cancel",DialogResult=DialogResult.Cancel,FlatStyle=FlatStyle.Flat,BackColor=panel};
+   ok.SetBounds(220,112,232,36);cancel.SetBounds(18,112,190,36);
+   box.Controls.AddRange(new Control[]{help,input,cancel,ok});box.AcceptButton=ok;box.CancelButton=cancel;box.ActiveControl=input;
+   return box.ShowDialog(this)==DialogResult.OK?v.Profiles.Name(input.Text):null;
+  }
+ }
+ void AddProfile(){
+  var rows=list.SelectedRows.Cast<DataGridViewRow>().OrderBy(x=>x.Index).Select(x=>(Save)x.Tag).ToArray();
+  if(rows.Length==0||rows.Any(x=>x.paired))throw new IOException("Select main versions to add.");
+  string first=File.Exists(v.LabelPath(rows[0]))?rows[0].label:"";
+  string name=PromptProfile("Add to profile","Type a new name or choose a profile. The top selected version becomes its resume point. Steam stays unchanged.",first);
+  if(name==null)return;
+  v.AddVersions(name,rows);FillProfiles(name);Reload(rows[0].id);
+  msg.Text=resume.Enabled?"History updated. Use Switch to play this profile.":"Active history updated. Steam files unchanged.";
+ }
+ void ResumeProfile(){
+  string name=Preview;
+  if(name==null||name==v.Profiles.Active)return;
+  Apply(v.Profiles.Latest(name,v.Groups(v.List())),name);
+ }
+
  Vault v; Save target; Label current,chosen,msg,caption;SaveGrid list; TextBox edit;Button toggle;CheckBox protect,cycle; ComboBox nearby; Label heading; Button import; bool busy;
  Color green=Color.FromArgb(188,247,139),ink=Color.FromArgb(16,27,22),panel=Color.FromArgb(35,55,45),muted=Color.FromArgb(180,201,188);
  T Add<T>(T c,int x,int y,int w,int h) where T:Control{
@@ -516,9 +661,9 @@ class Window:Form{
  ClientSize=new Size(644,316);
  Add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},22,10,48,48);
  L("Deforest a Planet",80,9,356,46,23,green);
- L("SAVE MANAGER   /   0.17",445,14,180,32,10,muted);
- L("CURRENT STEAM SAVE",24,62,590,20,9,muted);
- current=L("",24,82,598,29,11,Color.White);
+ L("SAVE MANAGER   /   0.18",445,14,180,32,10,muted);
+ activeTitle=L("CURRENT STEAM SAVE",24,62,326,20,9,muted);
+ current=L("",24,82,320,29,11,Color.White);
  int start=Controls.Count;
  heading=L("IMPORT FROM FILE",24,121,590,20,9,muted);
  chosen=L("",24,141,595,28,10,Color.White);
@@ -544,11 +689,16 @@ class Window:Form{
  finally{if(protect.Checked!=v.guard)protect.Checked=v.guard;}
  });
  settings=Controls.Cast<Control>().Skip(start).ToArray();
- B("Back up now",24,121,596,()=>{v.Backup();Reload(null);msg.Text="Latest on-disk save backed up. Identical backups reused.";},true);
+ B("Back up now",24,121,596,()=>{v.Backup();FillProfiles(v.Profiles.Runs.Count>1?v.Profiles.Active:null);Reload(null);msg.Text="Backed up to "+v.Profiles.Active+". Identical saves reused.";},true);
  msg=L("",24,160,595,29,10,green);
  toggle=B("+   Save manager",24,195,216,()=>PanelView(1));
  files=B("+   Import",248,195,182,()=>PanelView(2));
  options=B("Settings",438,195,182,()=>PanelView(3));
+ profiles=Add(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=panel,ForeColor=Color.White,DropDownWidth=280},350,80,173,28);
+ L("VIEW HISTORY",350,57,260,20,9,muted);
+ resume=B("Switch",530,76,90,ResumeProfile);
+ FillProfiles(v.Profiles.Runs.Count>1?v.Profiles.Active:null);
+ profiles.SelectedIndexChanged+=(o,e)=>{if(!filling)Run(()=>{if(view!=1)PanelView(1);else Reload(null);msg.Text=resume.Enabled?"Preview only. Switch saves "+v.Profiles.Active+" first.":"Back up now saves progress to "+v.Profiles.Active+".";});};
  footer=Controls.Count;
  B("Backups",24,244,132,()=>Process.Start("explorer.exe","\""+v.root+"\""));
  B("Log",164,244,78,()=>Process.Start("notepad.exe","\""+v.log+"\""));
@@ -562,22 +712,35 @@ class Window:Form{
  list.SelectionChanged+=(o,e)=>{var s=list.SelectedItem as Save;edit.Text=s==null?"":s.label;Display(s);};
  rename=B("Rename",255,543,100,()=>{var s=Primary();v.Rename(s,edit.Text);Reload(s.id);msg.Text="Name saved for this version and its recovery copies.";});
  delete=B("Delete",363,543,103,Remove); restore=B("Restore",474,543,146,()=>Apply(Selected()),true);
- L("Click + to show recovery files. Ctrl-click or Shift-click to select multiple rows.",24,582,596,26,9,muted);
+ addProfile=B("Add to profile",24,583,163,AddProfile);
+ B("Rename active profile",195,583,195,()=>{
+  string name=PromptProfile("Rename profile","Rename your active profile. Saved files keep their original names.",v.Profiles.Active,true);
+  if(name!=null){v.RenameProfile(name);FillProfiles(name);Reload(null);}
+ });
+ unlink=B("Remove from profile",398,583,222,()=>{
+  string name=Preview;
+  if(name==null)return;
+  var ids=list.SelectedRows.Cast<DataGridViewRow>().Select(r=>((Save)r.Tag).id).ToArray();
+  if(!Ask("Remove these versions from "+name+"? They stay in All saves. Empty inactive profiles disappear."))return;
+  v.Unlink(name,ids);FillProfiles(name);Reload(null);
+ });
  manager=Controls.Cast<Control>().Skip(start).ToArray();
  foreach(var c in manager){c.Top-=c.Top>=543?76:146;c.Visible=false;}
  foreach(var c in imports){c.Top+=121;c.Visible=false;}
  foreach(var c in settings){c.Top+=23;c.Visible=false;}
  
- Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.17");Reload();});
+ Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.18");Reload();});
  }
  Button restore,rename,delete;
  void Display(Save s){
  int n=list.SelectedRows.Count;
+ addProfile.Enabled=n>0&&!list.SelectedRows.Cast<DataGridViewRow>().Any(r=>r.Tag==null||((Save)r.Tag).paired);
+ unlink.Enabled=Preview!=null&&addProfile.Enabled;
  restore.Enabled=rename.Enabled=edit.Enabled=n==1;
  restore.BackColor=n==1?green:Color.FromArgb(95,102,99);
  delete.Enabled=n>0;delete.Text=n>1?"Delete ("+n+")":"Delete";
  if(n!=1){s=null;edit.Clear();}
- if(s==null){caption.Text=n>1?n+" selected   /   Select one to restore":"SAVED VERSIONS";return;}
+ if(s==null){caption.Text=n>1?n+" selected   /   Select one to restore":"Ctrl / Shift to group versions. Click + for recovery files.";return;}
  caption.Text=(s.paired?"RECOVERY .bak    /    ":s.recovery?"UNPAIRED .bak    /    ":"MAIN    /    ")+s.info+"    /    "+Directory.GetParent(s.path).Name.Substring(0,19).Replace("_"," ");
  }
  Save Selected(){var s=list.SelectedItem;if(s==null)throw new IOException("Select exactly one version.");return s;}
@@ -653,7 +816,8 @@ class Window:Form{
  void Remove(){
  var selected=list.SelectedRows.Cast<DataGridViewRow>().OrderBy(r=>r.Index).Select(r=>(Save)r.Tag).ToArray();
  var rows=Plan(v,selected);
- if(!Ask("Delete the selected backups and their linked .bak files?\n\n"+rows.Length+" archived file(s) will be deleted. Shared copies needed by other saves and live Steam files will be kept."))return;
+ if(rows.Any(x=>v.Profiles.Runs.Values.Count(ids=>ids.Contains(x.id))>1))throw new IOException("A selected version belongs to several profiles. Use Remove from profile first.");
+ if(!Ask("Delete the selected backups and their linked .bak files from ALL profiles?\n\n"+rows.Length+" archived file(s) will be deleted. Shared copies needed by other saves and live Steam files will be kept."))return;
  using(var d=new Form{Text="Final confirmation",StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(608,300),BackColor=ink,ForeColor=Color.White,Font=Font,MaximizeBox=false,MinimizeBox=false}){
  var title=new Label{Text="Delete "+rows.Length+" archived file(s), including "+rows.Count(x=>x.paired||x.recovery)+" recovery file(s)? This cannot be undone."};title.SetBounds(16,14,576,28);
  var names=new SaveGrid{Expandable=false};
@@ -664,15 +828,19 @@ class Window:Form{
  d.Controls.AddRange(new Control[]{cancel,yes,title,names});d.CancelButton=cancel;d.AcceptButton=cancel;d.ActiveControl=cancel;
  if(d.ShowDialog(this)!=DialogResult.Yes)return;
  }
- try{DeleteBatch(v,selected,rows);}finally{target=null;Reload(null);list.ClearSelection();}
+ try{DeleteBatch(v,selected,rows);}finally{target=null;FillProfiles(Preview);Reload(null);list.ClearSelection();}
  msg.Text=rows.Length+" archived file(s) deleted. Active game files unchanged.";
  }
  internal bool CanYield{get{return !busy&&Enabled&&OwnedForms.Length==0;}}
  void Reload(){target=null;Reload(null);msg.Text="Back up while playing. Only progress saved to disk is included.";}
  void Reload(string focus){
- Save c=null;try{c=v.Current();}catch(IOException){current.Text="Unreadable current save";throw;} var all=v.Groups(v.List());var active=all.FirstOrDefault(s=>c!=null&&s.id==c.id);
- current.Text=c==null?"No active save found":(active==null?"":active.label+"    /    ")+c.info;
- list.LoadRows(all,focus??(c==null?"":c.id));
+ Save c=null;try{c=v.Current();}catch(IOException){current.Text="Unreadable current save";throw;} var all=v.Groups(v.List());
+ current.Text=c==null?"No active save found":c.info;
+ activeTitle.Text="ACTIVE PROFILE   /   "+v.Profiles.Active;
+ resume.Enabled=Preview!=null&&Preview!=v.Profiles.Active&&v.Profiles.Runs[Preview].Count>0;
+ resume.BackColor=resume.Enabled?green:Color.FromArgb(95,102,99);
+ resume.ForeColor=ink;
+ list.LoadRows(v.Profiles.History(Preview,all),focus??(c==null?"":c.id));
  if(list.SelectedItem==null){edit.Clear();Display(null);}
  else{edit.Text=list.SelectedItem.label;Display(list.SelectedItem);}
  if(view==2 && target==null)Discover();
@@ -703,14 +871,19 @@ class Window:Form{
  return false;
  }
  internal const string SteamUrl="steam://rungameid/5326060";
- async void Apply(Save s){
+ async void Apply(Save s,string destination=null){
  if(busy)return;
  bool before=v.guard;
  try{
  if(s==null){if(nearby.Visible){msg.Text="Select a save from the list first.";return;}Pick();s=target;if(s==null)return;}
+ if(destination==null){
+ if(view==2)destination=PromptProfile("Choose profile","Import into the active profile, select another, or type a new profile name. Your current progress is saved first.",v.Profiles.Active);
+ else destination=Preview??v.Profiles.Owner((s.parent??s).id)??v.Profiles.Active;
+ if(destination==null)return;
+ }
  bool restart=cycle.Checked;
  if(!restart)v.Guard();
- if(!Ask((s.paired?"Restore this .bak recovery copy?":"Use this save?")+"\n\n"+(s.label??Path.GetFileName(s.path))+"\n"+s.info+"\n\n"+s.path+"\n\nBoth Steam files will be backed up and replaced. Progress cannot be merged."+(restart?"\n\nThe game will close normally if running, then launch via Steam after verification.":before?"":"\n\nGame protection is OFF.")))return;
+ if(!Ask("Back up "+v.Profiles.Active+" and play "+destination+"?\n\n"+(s.paired?"Restore this .bak recovery copy?":"Use this save?")+"\n\n"+(s.label??Path.GetFileName(s.path))+"\n"+s.info+"\n\n"+s.path+"\n\nBoth Steam files will be backed up and replaced. Progress cannot be merged."+(restart?"\n\nThe game will close normally if running, then launch via Steam after verification.":before?"":"\n\nGame protection is OFF.")))return;
  busy=true;Enabled=false;
  if(restart){
  v.guard=true;msg.Text="Waiting for the game to close and the save to settle...";
@@ -721,7 +894,7 @@ class Window:Form{
  Save c;
  if(restart)c=await System.Threading.Tasks.Task.Run(()=>{Save b;return v.StablePair(out b,2200);});
  else c=v.Current();
- v.Switch(s,c);
+ v.Switch(s,c,destination);FillProfiles(v.Profiles.Runs.Count>1?destination:null);Reload(s.id);
  if(v.Current().id!=s.id)throw new IOException("Final save verification failed.");
  if(restart){
  msg.Text="Save verified. Waiting for Steam to start the game...";
@@ -737,7 +910,7 @@ class Window:Form{
  }catch(Exception ex){Run(()=>{throw ex;});}
  finally{v.guard=before;busy=false;Enabled=true;}
  }
- void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.17\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
+ void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.18\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
 }
 class Program{
  const string Key=@"Local\DeforestPlanetSaveManager01";

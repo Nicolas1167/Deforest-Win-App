@@ -79,6 +79,41 @@ class Tests {
  buttons.First(x=>x.Text=="Settings").PerformClick();
  Check(w.Controls.OfType<CheckBox>().All(x=>x.Visible)&&!choose.Visible&&!list.Visible,"separate settings");
  w.Close();}
+ var pv=new Vault(Path.Combine(tmp,"profiles"));pv.guard=false;
+ Directory.CreateDirectory(Path.GetDirectoryName(pv.main));
+ File.Copy(old.path,pv.main);
+ pv.Backup();pv.Backup();
+ Check(pv.Profiles.Runs["PC"].Count==1,"manual profile dedup");
+ pv.Switch(b,pv.Current(),"Phone");
+ pv=new Vault(Path.Combine(tmp,"profiles"));pv.guard=false;
+ Check(pv.Profiles.Active=="Phone"&&pv.Profiles.Runs["Phone"].Single()==b.id,"active profile survives restart");
+ File.AppendAllText(pv.main," ");
+ var changed=pv.Current();
+ var pc=pv.Profiles.Latest("PC",pv.List());
+ pv.Switch(pc,changed,"PC");
+ Check(pv.Profiles.Runs["Phone"].SequenceEqual(new[]{changed.id,b.id})&&pv.Current().id==old.id,"outgoing progress belongs to previous profile");
+ pv.RenameProfile("Home");
+ pv.AddVersions("Test",new[]{pc,b});
+ Check(pv.Profiles.History("Test",pv.List()).First().id==pc.id&&pv.Profiles.Active=="Home","group history without activating");
+ using(var fileLock=File.Open(pv.main,FileMode.Open,FileAccess.Read,FileShare.Read)){
+ failed=false;try{pv.Switch(b,pv.Current(),"Phone");}catch(IOException){failed=true;}
+ Check(failed&&pv.Profiles.Active=="Home"&&pv.Current().id==pc.id,"failed switch keeps active profile");}
+ pv.Switch(pv.Profiles.Latest("Phone",pv.List()),pv.Current(),"Phone");
+ Check(pv.Current().id==changed.id&&pv.List().Count==3,"resume updated save without duplicates");
+ using(var window=new Window(pv)){
+ window.Opacity=0;window.ShowInTaskbar=false;window.Show();Application.DoEvents();
+ var filter=window.Controls.OfType<ComboBox>().First(x=>x.Visible);
+ filter.SelectedItem="Home";
+ Check(window.Controls.OfType<SaveGrid>().First().Rows.Count==1&&pv.Profiles.Active=="Phone","preview without switching");
+ window.Close();}
+ pv.Unlink("Test",new[]{pc.id,b.id});
+ Check(!pv.Profiles.Runs.ContainsKey("Test")&&pv.List().Count==3&&pv.Profiles.Runs["Home"].Contains(pc.id),"unlink preserves shared saves");
+ var blocked=Path.Combine(pv.root,"profiles.json");
+ using(var readLock=File.Open(blocked,FileMode.Open,FileAccess.Read,FileShare.Read)){
+ failed=false;try{pv.Switch(pc,pv.Current(),"Home");}catch(IOException){failed=true;}
+ Check(failed&&pv.Current().id==changed.id&&pv.Profiles.Active=="Phone"&&new Save(pv.main+".bak").id==changed.id,"profile index lock rolls back both files");}
+ pv=new Vault(Path.Combine(tmp,"profiles"));
+ Check(pv.Profiles.Active=="Phone"&&pv.Profiles.Runs.Count==2&&pv.Profiles.Latest("Home",pv.List()).id==pc.id,"renamed profiles persist after rollback");
  var grouped=new Vault(Path.Combine(tmp,"paired"));
  Directory.CreateDirectory(Path.GetDirectoryName(grouped.main));
  File.Copy(a.path,grouped.main);File.Copy(old.path,grouped.main+".bak");
@@ -162,6 +197,7 @@ class Tests {
  mobile.ShowInTaskbar=false;mobile.Opacity=0;mobile.Show();Application.DoEvents();
  string url="";bool edge=false;mobile.OpenBrowser=(e,u)=>{edge=e;url=u;};
  Func<string,Button> click=name=>mobile.Controls.OfType<Button>().First(x=>x.Visible&&x.Text==name);
+ mobile.OpenDefault=u=>url=u;click("Open in default browser").PerformClick();Check(url==SetupGuide.AndroidSite,"default Android browser");
  click("Open exporter in Chrome").PerformClick();Check(!edge&&url=="https://deforest.ism-tools.com/","Android Chrome website");
  click("Open exporter in Edge").PerformClick();Check(edge&&url==SetupGuide.AndroidSite,"Android Edge website");
  click("I downloaded my save").PerformClick();Check(click("Choose downloaded file...").Enabled&&click("Find latest in Downloads").Enabled&&mobile.SelectedSave==null,"Android file review");

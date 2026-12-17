@@ -1,4 +1,4 @@
-DEFOREST A PLANET   /   SAVE MANAGER 0.17
+DEFOREST A PLANET   /   SAVE MANAGER 0.18
 Unofficial Windows beta by Nicolas1167
 
 Extract the ZIP. Run DeforestSaveManager.exe from a writable local folder.
@@ -6,15 +6,25 @@ Only the EXE is needed. It uses Windows Forms and .NET Framework 4.x
 (target Windows 10/11 with .NET Framework 4.8). No admin rights required.
 The executable is unsigned. Use a trusted copy. No automatic updates.
 
+PROFILES AND HISTORY
+Start with PC for everyday backups. Back up now always records the active profile, even while you preview another history. Identical saves reuse one archived copy.
+
+1. Upgrading from v0.17? Back up your current game. Open Save manager and choose Rename active profile if you want another name. All saves includes your earlier backups and labels.
+2. In All saves, Ctrl-click or Shift-click related main versions. Choose Add to profile and type a name or select one. The top selected version becomes the resume point. Repeat for each run. Adding versions leaves Steam alone.
+3. Choose a name under View history. Switch backs up the active run and loads the chosen profile's resume point. Restore lets you go back to a specific version. Close the game first or enable automatic cycling in Settings.
+4. When importing, choose the destination profile or type a new name. Use Remove from profile to detach entries without deleting files. Delete removes archived files after confirmation. Shared versions must be detached first.
+
+Profiles are local to this Windows user. Copy the whole backup folder, including profiles.json, when moving your history. Steam Cloud and external file changes cannot tell the manager which profile you intended. Verify the active name before backing up.
+
 LIVE BACKUP
 Back up now works while playing, even with automatic restart enabled. It reads the latest stable on-disk files and never closes or restarts the game. It does not trigger an autosave. Unwritten progress is excluded. Changed or busy files are retried. Identical backups are reused.
 
 ANDROID USB
-Choose Import > Android / USB. Open https://deforest.ism-tools.com/ in desktop Chrome or Edge. Follow the USB guide, download the JSON and return to select it. Check its date and planet, especially if you have also exported itch.io saves. No extension required.
+Choose Import > Android / USB. Open https://deforest.ism-tools.com/ in your default browser or select Chrome or Edge. WebUSB works in supported desktop browsers including Opera. Firefox lacks WebUSB. Follow the USB guide, download the JSON and return to select it. Check its date and planet, especially if you have also exported itch.io saves. No extension required.
 
 ITCH.IO   /   CHROME AND EDGE
 Choose Chrome or Edge. Read the instructions, then click Open Chrome and copy address or Open Edge and copy address. If a blank tab opens, press Ctrl+L, Ctrl+V, Enter. Enable Developer mode. Click Next, then Prepare and copy folder. In the browser click Load unpacked, paste the path and select the folder. Copy all instructions is available on every screen.
-Manual installation is temporary while Google reviews the Chrome Web Store submission. Expand Import, click itch.io and choose Chrome or Edge. In the browser profile used to play, load the exporter once. Skip setup if already installed. The manager extracts a verified copy of the bundled extension under %LOCALAPPDATA%\ISM Tools\Deforest. Keep the folder in place until removing the extension via your browser. No browser settings change automatically.
+Other Chromium browsers can try the experimental unpacked folder option. Use the same profile where you played. The bundled extension is not a signed Firefox add-on. Manual installation is temporary while Google reviews the Chrome Web Store submission. Expand Import, click itch.io and choose Chrome or Edge. In the browser profile used to play, load the exporter once. Skip setup if already installed. The manager extracts a verified copy of the bundled extension under %LOCALAPPDATA%\ISM Tools\Deforest. Keep the folder in place until removing the extension via your browser. No browser settings change automatically.
 Open the itch.io game, let it autosave, then use the extension to Download save. Find latest in Downloads checks for deforest-save-11.json and numbered downloads. Review the date and planet. Use Choose file for other locations. Import still needs confirmation.
 
 Opening another copy requests a normal shutdown of the previous manager. Finish any open dialogs. The new instance waits up to three minutes for the old one to exit.
