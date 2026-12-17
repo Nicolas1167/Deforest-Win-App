@@ -2,6 +2,8 @@
 
 **[Download for Windows](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest/download/DeforestSaveManager-Windows.zip)** &nbsp; / &nbsp; [Release notes and SHA-256](https://github.com/Nicolas1167/Deforest-Win-App/releases/latest) &nbsp; / &nbsp; [Website](https://deforest.ism-tools.com/windows.html) &nbsp; / &nbsp; [Steam](https://store.steampowered.com/app/5326060/)
 
+> **Unsigned app** &mdash; Code signing costs more than this free community project can afford. Windows may show an unknown publisher warning, and antivirus software may block the app.
+
 Back up your current planet while you play. Switch between runs or bring your **itch.io** and **Android** progress to Steam from one portable Windows app.
 
 ![Save Manager showing the current planet, playtime and Back up now button](docs/images/home.png)
