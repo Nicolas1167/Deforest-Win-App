@@ -2,7 +2,7 @@
   "windows":"0.20","extension":"1.2.0","embedded":"1.2.0",
   "androidUsb":"0.2 beta","phone":"experimental",
   "website":"https://deforest.ism-tools.com/",
-  "storeUrl":null,"extensionScreenshot":null,
+  "storeUrl":null,"extensionScreenshot":"https://deforest.ism-tools.com/exporter.png","extensionOpenScreenshot":"https://deforest.ism-tools.com/exporter-open.png",
   "windowsScreenshot":"docs/images/saves.png",
   "windowsScreenshotVersion":"0.19"
 }
