@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -55,7 +55,7 @@ class Tests {
  Application.EnableVisualStyles();
  using(var w=new Window(v)){
  w.ShowInTaskbar=false;w.Opacity=0;w.Show();Application.DoEvents();
- var toggle=w.Controls.OfType<Button>().First(x=>x.Text.StartsWith("+"));
+ var toggle=w.Controls.OfType<Button>().First(x=>x.Text=="Save history");
  var list=w.Controls.OfType<SaveGrid>().First();
  Check(!list.Visible,"starts collapsed");toggle.PerformClick();Check(list.Visible&&list.Rows.Count==2,"expanded list");
  Check(list.Columns.Count==6&&list.Rows[0].Cells[4].Value.ToString().Length>0,"six aligned columns");
@@ -127,7 +127,7 @@ class Tests {
  Check(grouped.Groups(grouped.List()).Single().copies.Count==1,"legacy pairing via log");
  using(var w=new Window(grouped)){
  w.ShowInTaskbar=false;w.Opacity=0;w.Show();Application.DoEvents();
- w.Controls.OfType<Button>().First(x=>x.Text.StartsWith("+")).PerformClick();
+ w.Controls.OfType<Button>().First(x=>x.Text=="Save history").PerformClick();
  var grid=w.Controls.OfType<SaveGrid>().Single();
  Check(grid.Rows.Count==1&&grid.Rows[0].Cells[5].Value.ToString()=="+","inline plus");
  grid.ToggleCopies(0);
@@ -198,7 +198,7 @@ class Tests {
  string url="";bool edge=false;mobile.OpenBrowser=(e,u)=>{edge=e;url=u;};
  Func<string,Button> click=name=>mobile.Controls.OfType<Button>().First(x=>x.Visible&&x.Text==name);
  mobile.OpenDefault=u=>url=u;click("Open in default browser").PerformClick();Check(url==SetupGuide.AndroidSite,"default Android browser");
- click("Open exporter in Chrome").PerformClick();Check(!edge&&url=="https://deforest.ism-tools.com/","Android Chrome website");
+ click("Open exporter in Chrome").PerformClick();Check(!edge&&url=="https://deforest.ism-tools.com/android.html","Android Chrome website");
  click("Open exporter in Edge").PerformClick();Check(edge&&url==SetupGuide.AndroidSite,"Android Edge website");
  click("I downloaded my save").PerformClick();Check(click("Choose downloaded file...").Enabled&&click("Find latest in Downloads").Enabled&&mobile.SelectedSave==null,"Android file review");
  mobile.Close();}

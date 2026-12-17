@@ -29,11 +29,11 @@ Use **Save Manager** for guided transfers and restores. Prefer to handle the fil
 
 > **Back up your Steam save first.** Importing or restoring replaces both your active save and its recovery file. Progress from two runs cannot be merged.
 
-## Profiles and history in v0.18
+## Profiles and history in v0.19
 
 Start with PC for everyday backups. Back up now always records the active profile, even while you preview another history. Identical saves reuse one archived copy.
 
-1. Upgrading from v0.17? Back up your current game. Open Save manager and choose Rename active profile if you want another name. All saves includes your earlier backups and labels.
+1. Upgrading from an earlier release? Back up your current game. Open Save history and choose Rename active profile if you want another name. All saves includes your earlier backups and labels.
 2. In All saves, Ctrl-click or Shift-click related main versions. Choose Add to profile and type a name or select one. The top selected version becomes the resume point. Repeat for each run. Adding versions leaves Steam alone.
 3. Choose a name under View history. Switch backs up the active run and loads the chosen profile's resume point. Restore lets you go back to a specific version. Close the game first or enable automatic cycling in Settings.
 4. When importing, choose the destination profile or type a new name. Use Remove from profile to detach entries without deleting files. Delete removes archived files after confirmation. Shared versions must be detached first.
@@ -56,7 +56,7 @@ Profiles are local to this Windows user. Copy the whole backup folder, including
 
 Click **Back up now**. You can keep playing while it runs. The manager copies the last save written to disk, so wait for an autosave if you just reached a milestone.
 
-Open **Save manager**, select the snapshot and click **Rename** to give it a label like “Before prestige”. Identical saves share one snapshot. The Source column distinguishes **Manual**, **AutoBackup** and **Import**. Expand **+** to see a recovery file.
+Open **Save history**, select the snapshot and click **Rename** to give it a label like “Before prestige”. Identical saves share one snapshot. The Source column distinguishes **Manual**, **AutoBackup** and **Import**. Expand **+** to see a recovery file.
 
 ## itch.io to PC
 
@@ -87,7 +87,7 @@ Other Chromium browsers can try the experimental unpacked folder option. Use the
 
 ## Restore a backup
 
-Close the game and wait for Steam Cloud. Expand **Save manager**, choose a snapshot by name, planet and playtime, then click **Restore** and confirm. Launch through Steam to check your progress.
+Close the game and wait for Steam Cloud. Expand **Save history**, choose a snapshot by name, planet and playtime, then click **Restore** and confirm. Launch through Steam to check your progress.
 
 Click **+** in the **Recovery** column to inspect a separate recovery copy. **Same** means both files contained identical progress.
 
@@ -98,7 +98,7 @@ Use **Ctrl + click** for individual rows or **Shift + click** for a range. Delet
 - **Wrong download selected?** Use **Choose file** to select the exact JSON instead of the latest download.
 - **Game still running?** Close it manually and retry. The manager won't force it to quit.
 - **Save rejected?** Check that you selected a game save. Renaming a file cannot convert its format. A valid JSON structure alone does not guarantee game compatibility.
-- **Need to recover manually?** Close the game and copy the current save folder somewhere safe. Click **Backups** and copy a known good snapshot into the game folder under both names, `deforest-save-11.json` and `deforest-save-11.json.bak`. Keep the archived original intact.
+- **Need to recover manually?** Close the game and copy the current save folder somewhere safe. Click **Backup folder** and copy a known good snapshot into the game folder under both names, `deforest-save-11.json` and `deforest-save-11.json.bak`. Keep the archived original intact.
 
 ## Compatibility and privacy
 

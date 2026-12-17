@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Web.Script.Serialization;
 using System.Threading;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("0.18.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.19.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Deforest a Planet - Save Manager")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright 2026 Nicolas1167")]
 class Save {
@@ -318,6 +318,44 @@ class Vault {
  Log("Verified "+target.id);
  }
 }
+static class Orbit {
+ internal static System.Drawing.Drawing2D.GraphicsPath Shape(Rectangle r,int d){
+ var p=new System.Drawing.Drawing2D.GraphicsPath();
+ p.AddArc(r.Left,r.Top,d,d,180,90);p.AddArc(r.Right-d,r.Top,d,d,270,90);
+ p.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);p.AddArc(r.Left,r.Bottom-d,d,d,90,90);p.CloseFigure();return p;
+ }
+ internal static void Tile(Graphics g,Rectangle r,Color bg,Color edge){
+ using(var p=Shape(r,18))using(var b=new SolidBrush(bg))using(var pen=new Pen(edge)){g.FillPath(b,p);g.DrawPath(pen,p);}
+ }
+ internal static void Planet(Graphics g){
+ var state=g.Save();g.TranslateTransform(62,42);
+ using(var ring=new Pen(Color.FromArgb(255,211,138),3)){
+ g.RotateTransform(-22);g.DrawEllipse(ring,-38,-9,76,18);g.RotateTransform(22);
+ using(var glow=new System.Drawing.Drawing2D.LinearGradientBrush(new Point(-11,-25),new Point(8,26),Color.FromArgb(131,237,191),Color.FromArgb(19,75,109)))g.FillEllipse(glow,-25,-25,50,50);
+ foreach(int x in new[]{-12,0,11}){
+ int y=x==0?-32:-24;
+ g.FillPolygon(Brushes.SeaGreen,new Point[]{new Point(x,y),new Point(x-10,-4),new Point(x+10,-4)});
+ g.FillPolygon(Brushes.PaleGreen,new Point[]{new Point(x,y),new Point(x-10,-4),new Point(x,-7)});
+ }
+ g.RotateTransform(-22);g.DrawArc(ring,-38,-9,76,18,0,180);}
+ g.Restore(state);
+ }
+}
+class OrbitButton:Button{
+ bool over;
+ public OrbitButton(){DoubleBuffered=true;UseVisualStyleBackColor=false;}
+ protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);over=true;Invalidate();}
+ protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);over=false;Invalidate();}
+ protected override void OnPaint(PaintEventArgs e){
+ var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+ g.Clear(Parent.BackColor);
+ Color bg=Enabled?BackColor:Color.FromArgb(24,34,50);
+ if(over&&Enabled)bg=ControlPaint.Light(bg,.13f);
+ Orbit.Tile(g,new Rectangle(1,1,Width-3,Height-3),bg,Focused&&ShowFocusCues?Color.White:over&&Enabled?Color.FromArgb(131,237,191):bg);
+ TextRenderer.DrawText(g,Text,Font,ClientRectangle,Enabled?ForeColor:Color.FromArgb(143,158,180),TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
+ }
+}
+
 class SaveGrid:DataGridView {
  public bool Expandable=true;
  bool CanOpen(int i){
@@ -349,16 +387,16 @@ class SaveGrid:DataGridView {
  SelectionMode=DataGridViewSelectionMode.FullRowSelect;MultiSelect=true;
  BorderStyle=BorderStyle.None;CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal;
  ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None;EnableHeadersVisualStyles=false;
- BackgroundColor=Color.FromArgb(24,40,33);GridColor=Color.FromArgb(50,72,60);
- Font=new Font("Segoe UI",9);RowTemplate.Height=27;
+ BackgroundColor=Color.FromArgb(16,25,39);GridColor=Color.FromArgb(41,57,76);
+ Font=new Font("Segoe UI",9);RowTemplate.Height=32;
  ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
- ColumnHeadersHeight=29;
- var lime=Color.FromArgb(188,247,139);
- ColumnHeadersDefaultCellStyle=new DataGridViewCellStyle{BackColor=Color.FromArgb(36,62,49),ForeColor=lime,SelectionBackColor=Color.FromArgb(36,62,49),SelectionForeColor=lime,Font=new Font("Segoe UI",9,FontStyle.Bold),Padding=new Padding(5,0,0,0)};
- DefaultCellStyle=new DataGridViewCellStyle{BackColor=BackgroundColor,ForeColor=Color.White,SelectionBackColor=Color.FromArgb(61,101,73),SelectionForeColor=Color.White,Padding=new Padding(5,0,0,0),WrapMode=DataGridViewTriState.False};
- AlternatingRowsDefaultCellStyle.BackColor=Color.FromArgb(29,48,39);
+ ColumnHeadersHeight=34;
+ var lime=Color.FromArgb(131,237,191);
+ ColumnHeadersDefaultCellStyle=new DataGridViewCellStyle{BackColor=Color.FromArgb(29,44,65),ForeColor=lime,SelectionBackColor=Color.FromArgb(29,44,65),SelectionForeColor=lime,Font=new Font("Segoe UI",9,FontStyle.Bold),Padding=new Padding(5,0,0,0)};
+ DefaultCellStyle=new DataGridViewCellStyle{BackColor=BackgroundColor,ForeColor=Color.White,SelectionBackColor=Color.FromArgb(37,87,98),SelectionForeColor=Color.White,Padding=new Padding(5,0,0,0),WrapMode=DataGridViewTriState.False};
+ AlternatingRowsDefaultCellStyle.BackColor=Color.FromArgb(21,33,50);
  string[] titles={"Save name","Source","Planet","Version","Playtime","Recovery"};
- int[] widths={165,98,58,67,117,77};
+ int[] widths={190,115,74,79,148,94};
  for(int i=0;i<titles.Length;i++){
  var col=new DataGridViewTextBoxColumn{HeaderText=titles[i],Width=widths[i],SortMode=DataGridViewColumnSortMode.NotSortable};
  if(i==0)col.AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;
@@ -383,7 +421,7 @@ class SaveGrid:DataGridView {
  row.Cells[5].Style.ForeColor=Color.Plum;row.Cells[5].Style.SelectionForeColor=Color.White;
  row.Cells[5].ToolTipText=same?"Identical to main save":"Recovery file";
  }
- var tint=child||x.recovery?Color.Plum:x.source=="Import"?Color.FromArgb(126,216,255):x.source=="AutoBackup"?Color.FromArgb(255,201,108):x.source=="Manual"?Color.FromArgb(188,247,139):Color.LightGray;
+ var tint=child||x.recovery?Color.Plum:x.source=="Import"?Color.FromArgb(126,216,255):x.source=="AutoBackup"?Color.FromArgb(255,201,108):x.source=="Manual"?Color.FromArgb(131,237,191):Color.LightGray;
  row.Cells[1].Style.ForeColor=tint;row.Cells[1].Style.SelectionForeColor=tint;row.Cells[0].ToolTipText=x.label+"   /   "+Directory.GetParent(x.path).Name.Substring(0,19);
  }
  public void LoadRows(IEnumerable<Save> saves,string id){
@@ -427,7 +465,7 @@ class SetupGuide:Form {
  int step;
  bool edge;
  string folder="";
- Color dark=Color.FromArgb(16,27,22),panel=Color.FromArgb(35,55,45),lime=Color.FromArgb(188,247,139);
+ Color dark=Color.FromArgb(9,15,27),panel=Color.FromArgb(34,51,73),lime=Color.FromArgb(131,237,191);
  Label title=new Label(),progress=new Label(),status=new Label();
  TextBox body=new TextBox(),value=new TextBox();
  Button primary,secondary,next,back,copyAll,skip;
@@ -437,11 +475,11 @@ class SetupGuide:Form {
  const string root="Save Exporter for Deforest a Planet";
  T Put<T>(T c,int x,int y,int w,int h)where T:Control{c.SetBounds(x,y,w,h);Controls.Add(c);return c;}
  Button Make(string text,int x,int y,int w,Action run,bool bright=false){
- var b=Put(new Button{Text=text,Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat,BackColor=bright?lime:panel,ForeColor=bright?dark:Color.White},x,y,w,38);
+ var b=Put(new OrbitButton{Text=text,Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat,BackColor=bright?lime:panel,ForeColor=bright?dark:Color.White},x,y,w,38);
  b.FlatAppearance.BorderSize=0;b.Click+=(o,e)=>{try{run();}catch(Exception ex){MessageBox.Show(this,ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Information);}};return b;
  }
  internal Action<string> OpenDefault=url=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
- internal const string AndroidSite="https://deforest.ism-tools.com/";
+ internal const string AndroidSite="https://deforest.ism-tools.com/android.html";
  readonly bool mobile;
  public SetupGuide(bool android=false){
  mobile=android;
@@ -617,8 +655,8 @@ class Window:Form{
    var input=new ComboBox{MaxLength=32,BackColor=panel,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
    if(!renameOnly)foreach(string key in v.Profiles.Runs.Keys)input.Items.Add(key);
    input.Text=initial;input.SetBounds(18,65,434,30);
-   var ok=new Button{Text=title,DialogResult=DialogResult.OK,FlatStyle=FlatStyle.Flat,BackColor=green,ForeColor=ink};
-   var cancel=new Button{Text="Cancel",DialogResult=DialogResult.Cancel,FlatStyle=FlatStyle.Flat,BackColor=panel};
+   var ok=new OrbitButton{Text=title,DialogResult=DialogResult.OK,FlatStyle=FlatStyle.Flat,BackColor=green,ForeColor=ink};
+   var cancel=new OrbitButton{Text="Cancel",DialogResult=DialogResult.Cancel,FlatStyle=FlatStyle.Flat,BackColor=panel};
    ok.SetBounds(220,112,232,36);cancel.SetBounds(18,112,190,36);
    box.Controls.AddRange(new Control[]{help,input,cancel,ok});box.AcceptButton=ok;box.CancelButton=cancel;box.ActiveControl=input;
    return box.ShowDialog(this)==DialogResult.OK?v.Profiles.Name(input.Text):null;
@@ -640,7 +678,7 @@ class Window:Form{
  }
 
  Vault v; Save target; Label current,chosen,msg,caption;SaveGrid list; TextBox edit;Button toggle;CheckBox protect,cycle; ComboBox nearby; Label heading; Button import; bool busy;
- Color green=Color.FromArgb(188,247,139),ink=Color.FromArgb(16,27,22),panel=Color.FromArgb(35,55,45),muted=Color.FromArgb(180,201,188);
+ Color green=Color.FromArgb(131,237,191),ink=Color.FromArgb(9,15,27),panel=Color.FromArgb(34,51,73),muted=Color.FromArgb(177,192,208);
  T Add<T>(T c,int x,int y,int w,int h) where T:Control{
  c.SetBounds(x,y,w,h);Controls.Add(c);return c;
  }
@@ -648,38 +686,50 @@ class Window:Form{
  return Add(new Label{Text=t,ForeColor=color,Font=new Font("Segoe UI",size,size>=11?FontStyle.Bold:FontStyle.Regular),AutoEllipsis=true,UseMnemonic=false,TextAlign=ContentAlignment.MiddleLeft},x,y,w,h);
  }
  Button B(string t,int x,int y,int w,Action a,bool bright=false){
- var b=Add(new Button{Text=t,FlatStyle=FlatStyle.Flat,BackColor=bright?green:panel,ForeColor=bright?ink:Color.White,Cursor=Cursors.Hand},x,y,w,34);
+ var b=Add(new OrbitButton{Text=t,FlatStyle=FlatStyle.Flat,BackColor=bright?green:panel,ForeColor=bright?ink:Color.White,Cursor=Cursors.Hand},x,y,w,34);
  b.FlatAppearance.BorderSize=0;b.Click+=(o,e)=>Run(a);return b;
  }
  void Run(Action a){
  try{a();}catch(Exception ex){try{v.Log("Error "+ex.Message);}catch{}msg.Text="Action stopped. Check the log for details.";MessageBox.Show(this,ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);}
  }
  bool Ask(string t){return MessageBox.Show(this,t,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
+ protected override void OnPaint(PaintEventArgs e){
+ base.OnPaint(e);
+ var g=e.Graphics;
+ g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+ g.TranslateTransform(AutoScrollPosition.X,AutoScrollPosition.Y);
+ Orbit.Planet(g);
+ Orbit.Tile(g,new Rectangle(24,84,776,79),Color.FromArgb(19,31,49),Color.FromArgb(41,57,76));
+ using(var p=new Pen(Color.FromArgb(41,57,76)))g.DrawLine(p,442,98,442,149);
+ }
  public Window(Vault store){
  v=store;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="Deforest a Planet   /   Save Manager";Font=new Font("Segoe UI",10);BackColor=ink;ForeColor=Color.White;
  FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.None;AutoScroll=true;
- ClientSize=new Size(644,316);
- Add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},22,10,48,48);
- L("Deforest a Planet",80,9,356,46,23,green);
- L("SAVE MANAGER   /   0.18",445,14,180,32,10,muted);
- activeTitle=L("CURRENT STEAM SAVE",24,62,326,20,9,muted);
- current=L("",24,82,320,29,11,Color.White);
- int start=Controls.Count;
- heading=L("IMPORT FROM FILE",24,121,590,20,9,muted);
- chosen=L("",24,141,595,28,10,Color.White);
- B("Choose file...",24,177,124,Pick);
- import=B("Import selected file",156,177,184,()=>Apply(target),true);
- B("itch.io",348,177,106,()=>BrowserGuide(false));
- B("Android / USB",462,177,158,()=>BrowserGuide(true));
- nearby=Add(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Visible=false,BackColor=panel,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},24,143,596,29);
- nearby.SelectedIndexChanged+=(o,e)=>{if(nearby.Visible)target=nearby.SelectedItem as Save;};
+ DoubleBuffered=true;
+ ClientSize=new Size(824,320);
+ L("Deforest a Planet",112,9,435,39,19,Color.White);
+ L("SAVE MANAGER    /    PORTABLE    0.19",115,47,410,21,9,green);
+ var tile=Color.FromArgb(19,31,49);
+ activeTitle=L("ACTIVE PROFILE",42,97,390,22,9,green);
+ current=L("",42,120,395,33,11,Color.White);
+ activeTitle.BackColor=current.BackColor=tile;
+int start=Controls.Count;
+ L("Import progress",24,252,290,30,14,Color.White);
+ B("itch.io guide",478,252,150,()=>BrowserGuide(false));
+ B("Android / USB",636,252,164,()=>BrowserGuide(true));
+ heading=L("IMPORT FROM FILE",24,299,776,23,10,muted);
+ chosen=L("",24,328,776,31,11,Color.White);
+ B("Choose file...",24,374,180,Pick);
+ import=B("Import selected file",215,374,224,()=>Apply(target),true);
+ nearby=Add(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Visible=false,BackColor=panel,ForeColor=Color.White,FlatStyle=FlatStyle.Flat},24,328,776,29);
+nearby.SelectedIndexChanged+=(o,e)=>{if(nearby.Visible){target=nearby.SelectedItem as Save;import.Enabled=target!=null;}};
  imports=Controls.Cast<Control>().Skip(start).ToArray();
  start=Controls.Count;
- cycle=Add(new CheckBox{Text=Vault.CycleLabel,ForeColor=green},24,250,592,28);
+ L("Game protection",24,252,750,30,14,Color.White);cycle=Add(new CheckBox{Text=Vault.CycleLabel,ForeColor=green},24,330,770,30);
  
  Activated+=(o,e)=>{if(!busy && view==0 && Visible)Run(()=>Reload(null));};
  FormClosing+=(o,e)=>{if(busy)e.Cancel=true;};
- protect=Add(new CheckBox{Text="Block imports and restores while playing",Checked=v.guard,ForeColor=muted},24,219,590,31);
+ protect=Add(new CheckBox{Text="Block imports and restores while playing",Checked=v.guard,ForeColor=muted},24,291,770,31);
  cycle.Checked=v.Cycle;protect.Enabled=!cycle.Checked;
  cycle.CheckedChanged+=(o,e)=>Run(()=>{v.Cycle=cycle.Checked;protect.Enabled=!cycle.Checked;});
  protect.CheckedChanged+=(o,e)=>Run(()=>{
@@ -689,35 +739,36 @@ class Window:Form{
  finally{if(protect.Checked!=v.guard)protect.Checked=v.guard;}
  });
  settings=Controls.Cast<Control>().Skip(start).ToArray();
- B("Back up now",24,121,596,()=>{v.Backup();FillProfiles(v.Profiles.Runs.Count>1?v.Profiles.Active:null);Reload(null);msg.Text="Backed up to "+v.Profiles.Active+". Identical saves reused.";},true);
- msg=L("",24,160,595,29,10,green);
- toggle=B("+   Save manager",24,195,216,()=>PanelView(1));
- files=B("+   Import",248,195,182,()=>PanelView(2));
- options=B("Settings",438,195,182,()=>PanelView(3));
- profiles=Add(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=panel,ForeColor=Color.White,DropDownWidth=280},350,80,173,28);
- L("VIEW HISTORY",350,57,260,20,9,muted);
- resume=B("Switch",530,76,90,ResumeProfile);
+ var backup=B("Back up now",604,19,196,()=>{v.Backup();FillProfiles(v.Profiles.Runs.Count>1?v.Profiles.Active:null);Reload(null);msg.Text="Backed up to "+v.Profiles.Active+". Identical saves reused.";},true);
+ backup.Height=46;backup.Font=new Font("Segoe UI",11,FontStyle.Bold);
+ msg=L("",26,165,775,30,10,muted);
+ toggle=B("Save history",24,204,252,()=>PanelView(1));
+ files=B("Import",286,204,252,()=>PanelView(2));
+ options=B("Settings",548,204,252,()=>PanelView(3));
+ profiles=Add(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=panel,ForeColor=Color.White,DropDownWidth=300},456,123,205,28);
+ L("BROWSE PROFILE",456,97,209,22,9,muted).BackColor=tile;
+ resume=B("Switch",674,118,108,ResumeProfile);
  FillProfiles(v.Profiles.Runs.Count>1?v.Profiles.Active:null);
- profiles.SelectedIndexChanged+=(o,e)=>{if(!filling)Run(()=>{if(view!=1)PanelView(1);else Reload(null);msg.Text=resume.Enabled?"Preview only. Switch saves "+v.Profiles.Active+" first.":"Back up now saves progress to "+v.Profiles.Active+".";});};
+profiles.SelectedIndexChanged+=(o,e)=>{if(!filling)Run(()=>{if(view!=1)PanelView(1);else Reload(null);msg.Text=resume.Enabled?"Preview only. Switch saves "+v.Profiles.Active+" first.":"Back up now saves progress to "+v.Profiles.Active+".";});};
  footer=Controls.Count;
- B("Backups",24,244,132,()=>Process.Start("explorer.exe","\""+v.root+"\""));
- B("Log",164,244,78,()=>Process.Start("notepad.exe","\""+v.log+"\""));
- B("About",250,244,89,About);
- L("Unofficial tool   /   Use at your own risk",365,244,259,34,9,muted);
+ B("Backup folder",24,263,154,()=>Process.Start("explorer.exe","\""+v.root+"\""));
+ B("Log",187,263,83,()=>Process.Start("notepad.exe","\""+v.log+"\""));
+ B("About",279,263,96,About);
+ L("Unofficial tool   /   Use at your own risk",493,263,310,34,9,muted);
  bottom=Controls.Cast<Control>().Skip(footer).ToArray();
  start=Controls.Count;
- caption=L("SAVED VERSIONS",24,388,596,24,9,muted);
- list=Add(new SaveGrid(),24,415,596,194);
- edit=Add(new TextBox{MaxLength=60,BackColor=panel,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle},24,547,223,30);
+ caption=L("SAVED VERSIONS",24,248,776,28,9,muted);
+ list=Add(new SaveGrid(),24,280,776,180);
+ edit=Add(new TextBox{MaxLength=60,BackColor=panel,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle},24,478,305,30);
  list.SelectionChanged+=(o,e)=>{var s=list.SelectedItem as Save;edit.Text=s==null?"":s.label;Display(s);};
- rename=B("Rename",255,543,100,()=>{var s=Primary();v.Rename(s,edit.Text);Reload(s.id);msg.Text="Name saved for this version and its recovery copies.";});
- delete=B("Delete",363,543,103,Remove); restore=B("Restore",474,543,146,()=>Apply(Selected()),true);
- addProfile=B("Add to profile",24,583,163,AddProfile);
- B("Rename active profile",195,583,195,()=>{
+ rename=B("Rename",340,473,117,()=>{var s=Primary();v.Rename(s,edit.Text);Reload(s.id);msg.Text="Name saved for this version and its recovery copies.";});
+ delete=B("Delete",514,473,118,Remove); restore=B("Restore",644,473,156,()=>Apply(Selected()),true);
+ addProfile=B("Add to profile",24,520,201,AddProfile);
+ B("Rename active profile",236,520,254,()=>{
   string name=PromptProfile("Rename profile","Rename your active profile. Saved files keep their original names.",v.Profiles.Active,true);
   if(name!=null){v.RenameProfile(name);FillProfiles(name);Reload(null);}
  });
- unlink=B("Remove from profile",398,583,222,()=>{
+ unlink=B("Remove from profile",502,520,298,()=>{
   string name=Preview;
   if(name==null)return;
   var ids=list.SelectedRows.Cast<DataGridViewRow>().Select(r=>((Save)r.Tag).id).ToArray();
@@ -725,11 +776,23 @@ class Window:Form{
   v.Unlink(name,ids);FillProfiles(name);Reload(null);
  });
  manager=Controls.Cast<Control>().Skip(start).ToArray();
- foreach(var c in manager){c.Top-=c.Top>=543?76:146;c.Visible=false;}
- foreach(var c in imports){c.Top+=121;c.Visible=false;}
- foreach(var c in settings){c.Top+=23;c.Visible=false;}
- 
- Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.18");Reload();});
+ delete.BackColor=Color.FromArgb(76,34,51);delete.ForeColor=Color.FromArgb(255,173,179);
+ foreach(var c in manager.Concat(imports).Concat(settings))c.Visible=false;
+ foreach(var combo in new[]{profiles,nearby}){
+ combo.DrawMode=DrawMode.OwnerDrawFixed;
+ combo.ItemHeight=21;
+ combo.DrawItem+=(sender,e)=>{
+ var box=(ComboBox)sender;
+ bool highlight=(e.State&DrawItemState.Selected)!=0 && box.DroppedDown;
+ using(var brush=new SolidBrush(highlight?Color.FromArgb(37,87,98):panel))e.Graphics.FillRectangle(brush,e.Bounds);
+ string label=e.Index<0?"Select a file":box.GetItemText(box.Items[e.Index]);
+ TextRenderer.DrawText(e.Graphics,label,box.Font,e.Bounds,Color.White,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
+ e.DrawFocusRectangle();
+ };
+ }
+ foreach(Control c in Controls)c.TabIndex=100+c.Top*1000+c.Left;
+ backup.TabIndex=0;profiles.TabIndex=1;resume.TabIndex=2;
+Shown+=(o,e)=>Run(()=>{v.Log("Opened 0.19");Reload();});
  }
  Button restore,rename,delete;
  void Display(Save s){
@@ -737,7 +800,7 @@ class Window:Form{
  addProfile.Enabled=n>0&&!list.SelectedRows.Cast<DataGridViewRow>().Any(r=>r.Tag==null||((Save)r.Tag).paired);
  unlink.Enabled=Preview!=null&&addProfile.Enabled;
  restore.Enabled=rename.Enabled=edit.Enabled=n==1;
- restore.BackColor=n==1?green:Color.FromArgb(95,102,99);
+ restore.BackColor=n==1?green:Color.FromArgb(31,45,65);
  delete.Enabled=n>0;delete.Text=n>1?"Delete ("+n+")":"Delete";
  if(n!=1){s=null;edit.Clear();}
  if(s==null){caption.Text=n>1?n+" selected   /   Select one to restore":"Ctrl / Shift to group versions. Click + for recovery files.";return;}
@@ -749,16 +812,26 @@ class Window:Form{
  void PanelView(int next){
  AutoScrollPosition=Point.Empty;
  view=view==next?0:next;
+ msg.Text=view==1?"Select a version to restore or rename. Use Ctrl or Shift to select several.":
+ view==2?"Choose a local save or follow a guide to export one first.":
+ view==3?"Choose how Save Manager handles an open game. Changes are saved automatically.":
+ "Back up while playing. Only progress saved to disk is included.";
  foreach(var c in manager)c.Visible=view==1;
  foreach(var c in imports)c.Visible=view==2;
  foreach(var c in settings)c.Visible=view==3;
- int extra=view==1?304:view==2?111:view==3?81:0;
- foreach(var c in bottom)c.Top=244+extra;
- ClientSize=new Size(644,Math.Min(316+extra,Screen.FromControl(this).WorkingArea.Height-60));
- toggle.Text=(view==1?"-   ":"+   ")+"Save manager";
- files.Text=(view==2?"-   ":"+   ")+"Import";
- options.Text=view==3?"Hide settings":"Settings";
- target=null;Reload(null);
+ int extra=view==1?307:view==2?161:view==3?113:0;
+ foreach(var c in bottom)c.Top=263+extra;
+ Rectangle area=Screen.FromControl(this).WorkingArea;
+ ClientSize=new Size(824,Math.Min(320+extra,area.Height-60));
+ if(Bottom>area.Bottom)Top=Math.Max(area.Top,area.Bottom-Height-8);
+ int k=0;
+ foreach(var tab in new[]{toggle,files,options}){
+ bool selected=++k==view;
+ tab.BackColor=selected?Color.FromArgb(26,72,72):panel;
+ tab.ForeColor=selected?green:Color.White;
+ tab.Text=(k==1?"Save history":k==2?"Import":"Settings")+(selected?"   \u2303":"");
+ }
+target=null;Reload(null);
  }
  void BrowserGuide(bool android){
  using(var d=new SetupGuide(android)){
@@ -771,7 +844,7 @@ class Window:Form{
  nearby.Visible=false;chosen.Visible=true;
  heading.Text="IMPORT   /   Any filename works. The copy is renamed automatically.";
  chosen.Text=target==null?"Select a game save to import.":Path.GetFileName(target.path)+"    /    "+target.info;
- import.Text=target==null?"Choose and import...":"Import selected file";
+ import.Enabled=target!=null;import.Text="Import selected file";
  }
  void Discover(){
  ShowFile();
@@ -780,7 +853,7 @@ class Window:Form{
  heading.Text="FOUND NEXT TO APP   /   Any name works. The copy is renamed automatically.";
  chosen.Visible=false;nearby.Items.Clear();nearby.Items.AddRange(found);nearby.Visible=true;
  nearby.SelectedIndex=found.Length==1?0:-1;target=nearby.SelectedItem as Save;
- import.Text="Import nearby save";
+ import.Enabled=target!=null;import.Text="Import nearby save";
  }
  internal static Save[] Plan(Vault vault,Save[] selected){
  var all=vault.List();var groups=vault.Groups(all);
@@ -823,8 +896,8 @@ class Window:Form{
  var names=new SaveGrid{Expandable=false};
  names.SetBounds(16,46,576,188);names.LoadRows(rows,null);names.ClearSelection();names.TabStop=false;
  names.SelectionChanged+=(o,e)=>{if(names.SelectedRows.Count>0)names.ClearSelection();};
- var cancel=new Button{Text="Cancel",DialogResult=DialogResult.Cancel,BackColor=panel,FlatStyle=FlatStyle.Flat};cancel.SetBounds(16,244,150,38);
- var yes=new Button{Text="Delete "+rows.Length+" permanently",DialogResult=DialogResult.Yes,BackColor=Color.FromArgb(183,30,46),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};yes.SetBounds(306,244,286,38);
+ var cancel=new OrbitButton{Text="Cancel",DialogResult=DialogResult.Cancel,BackColor=panel,FlatStyle=FlatStyle.Flat};cancel.SetBounds(16,244,150,38);
+ var yes=new OrbitButton{Text="Delete "+rows.Length+" permanently",DialogResult=DialogResult.Yes,BackColor=Color.FromArgb(183,30,46),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};yes.SetBounds(306,244,286,38);
  d.Controls.AddRange(new Control[]{cancel,yes,title,names});d.CancelButton=cancel;d.AcceptButton=cancel;d.ActiveControl=cancel;
  if(d.ShowDialog(this)!=DialogResult.Yes)return;
  }
@@ -838,7 +911,7 @@ class Window:Form{
  current.Text=c==null?"No active save found":c.info;
  activeTitle.Text="ACTIVE PROFILE   /   "+v.Profiles.Active;
  resume.Enabled=Preview!=null&&Preview!=v.Profiles.Active&&v.Profiles.Runs[Preview].Count>0;
- resume.BackColor=resume.Enabled?green:Color.FromArgb(95,102,99);
+ resume.BackColor=resume.Enabled?green:Color.FromArgb(31,45,65);
  resume.ForeColor=ink;
  list.LoadRows(v.Profiles.History(Preview,all),focus??(c==null?"":c.id));
  if(list.SelectedItem==null){edit.Clear();Display(null);}
@@ -910,7 +983,7 @@ class Window:Form{
  }catch(Exception ex){Run(()=>{throw ex;});}
  finally{v.guard=before;busy=false;Enabled=true;}
  }
- void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.18\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
+ void About(){MessageBox.Show(this,"Deforest a Planet Save Manager 0.19\nCopyright 2026 Nicolas1167. All rights reserved.\n\nFree for personal use. Unofficial and independent of Venusian Games, Valve and Steam. Game names and trademarks belong to their respective owners. No game files included.\n\nProvided as is, without warranties, to the extent permitted by law. Updates and Steam Cloud conflicts can affect saves. Keep an independent backup.\n\nNo telemetry. Optional links open in your browser. Bundled exporter 1.1.0 is GPL-3.0-only. Backups may contain device identifiers. Local logs may contain paths and checksums.\n\n"+v.root,Text);}
 }
 class Program{
  const string Key=@"Local\DeforestPlanetSaveManager01";

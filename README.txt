@@ -1,4 +1,4 @@
-DEFOREST A PLANET   /   SAVE MANAGER 0.18
+DEFOREST A PLANET   /   SAVE MANAGER 0.19
 Unofficial Windows beta by Nicolas1167
 
 Extract the ZIP. Run DeforestSaveManager.exe from a writable local folder.
@@ -9,7 +9,7 @@ The executable is unsigned. Use a trusted copy. No automatic updates.
 PROFILES AND HISTORY
 Start with PC for everyday backups. Back up now always records the active profile, even while you preview another history. Identical saves reuse one archived copy.
 
-1. Upgrading from v0.17? Back up your current game. Open Save manager and choose Rename active profile if you want another name. All saves includes your earlier backups and labels.
+1. Upgrading from an earlier release? Back up your current game. Open Save history and choose Rename active profile if you want another name. All saves includes your earlier backups and labels.
 2. In All saves, Ctrl-click or Shift-click related main versions. Choose Add to profile and type a name or select one. The top selected version becomes the resume point. Repeat for each run. Adding versions leaves Steam alone.
 3. Choose a name under View history. Switch backs up the active run and loads the chosen profile's resume point. Restore lets you go back to a specific version. Close the game first or enable automatic cycling in Settings.
 4. When importing, choose the destination profile or type a new name. Use Remove from profile to detach entries without deleting files. Delete removes archived files after confirmation. Shared versions must be detached first.
@@ -20,7 +20,7 @@ LIVE BACKUP
 Back up now works while playing, even with automatic restart enabled. It reads the latest stable on-disk files and never closes or restarts the game. It does not trigger an autosave. Unwritten progress is excluded. Changed or busy files are retried. Identical backups are reused.
 
 ANDROID USB
-Choose Import > Android / USB. Open https://deforest.ism-tools.com/ in your default browser or select Chrome or Edge. WebUSB works in supported desktop browsers including Opera. Firefox lacks WebUSB. Follow the USB guide, download the JSON and return to select it. Check its date and planet, especially if you have also exported itch.io saves. No extension required.
+Choose Import > Android / USB. Open https://deforest.ism-tools.com/android.html in your default browser or select Chrome or Edge. WebUSB works in supported desktop browsers including Opera. Firefox lacks WebUSB. Follow the USB guide, download the JSON and return to select it. Check its date and planet, especially if you have also exported itch.io saves. No extension required.
 
 ITCH.IO   /   CHROME AND EDGE
 Choose Chrome or Edge. Read the instructions, then click Open Chrome and copy address or Open Edge and copy address. If a blank tab opens, press Ctrl+L, Ctrl+V, Enter. Enable Developer mode. Click Next, then Prepare and copy folder. In the browser click Load unpacked, paste the path and select the folder. Copy all instructions is available on every screen.
@@ -60,7 +60,7 @@ Deleting a main snapshot also removes its exclusive recovery copies after two
 confirmations. The final red button is permanent. Cancel to keep the backup.
 Deleting the active version's backup leaves both live files unchanged.
 The same content may be archived again the next time you switch saves.
-Back up now saves changed content. Expand Save manager, select a version,
+Back up now saves changed content. Expand Save history, select a version,
 edit its display name and click Rename. A blank name resets the label.
 Select Restore to switch. Existing main and recovery files are archived
 by SHA-256 before replacement. Both live files receive the selected bytes.
